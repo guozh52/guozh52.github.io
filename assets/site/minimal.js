@@ -81,7 +81,7 @@ function studyPaperLinks(work) {
 
 function studyRow(work) {
   const title = work.paper
-    ? `<a class="plain-title" href="${work.paper}">${work.paperTitle}</a>`
+    ? publicationTitleLink(work)
     : `<button type="button" class="plain-title" data-project="${work.id}">${work.title}</button>`;
   const media = work.paper && work.video
     ? `<video class="study-loop" src="${asset(work, work.previewVideo || "preview-loop.mp4")}" poster="${asset(work, work.cover)}" width="576" height="324" muted loop playsinline ${reducedMotion.matches ? 'preload="none"' : 'preload="auto" autoplay'} aria-hidden="true"></video>`
@@ -103,7 +103,7 @@ function renderMinimalStudy() {
     <div class="study-rail"><div class="study-sticky">
       <aside class="study-panel" id="work-preview" role="region" aria-label="Work preview" hidden></aside>
     </div></div>
-    <div class="front-foot">${authorLinks}</div>${lowerSections(studyRow)}`;
+    <div class="front-foot">${scholarLink}</div>${lowerSections(studyRow)}`;
   setupStudyPreview();
 }
 
@@ -187,7 +187,7 @@ function setupStudyPreview() {
   const rows = [...main.querySelectorAll(".study-row")];
   const wide = matchMedia("(min-width: 1001px)");
   const params = new URL(location.href).searchParams;
-  const hoverDelayMs = 1000;
+  const hoverDelayMs = 800;
   const gapIdleMs = 160;
   let section = params.get("preview") === "method" ? "method" : "overview";
   let selected = null;

@@ -1,4 +1,4 @@
-.study-page, html[data-layout="minimal"] .bar-inner {
+.study-page, html[data-layout="minimal"] .footer-inner {
   max-width: 96rem;
   margin-inline: auto;
 }

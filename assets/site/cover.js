@@ -1,7 +1,27 @@
 const coverHero = document.querySelector(".cover-hero");
+const coverSocials = [
+  ["Google Scholar", googleScholar,
+    '<path d="m2 9 10-5 10 5-10 5-10-5Z M6 11v5c3 3 9 3 12 0v-5 M21 10v6"/>'],
+  ["YouTube", "https://www.youtube.com/@zihanguo8142",
+    '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 6 3-6 3Z" fill="currentColor" stroke="none"/>'],
+  ["LinkedIn", "https://www.linkedin.com/in/zihan-guo-b9245824a",
+    '<path fill="currentColor" stroke="none" d="M4 8h3.5v12H4zM5.75 2.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM10 8h3.4v1.7A4.4 4.4 0 0 1 17.3 7.7c3.8 0 4.7 2.4 4.7 5.6V20h-3.6v-6.1c0-1.5 0-3.4-2.1-3.4-2.2 0-2.7 1.6-2.7 3.3V20H10Z"/>'],
+  ["X", "https://x.com/GuoZihan77635",
+    '<path d="M4 3h4l12 18h-4L4 3ZM20 3l-6.75 7.8M4 21l6.75-7.8"/>'],
+  ["Email", "mailto:zihanguo2029@u.northwestern.edu",
+    '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m4 7 8 6 8-6"/>'],
+  ["GitHub", github,
+    '<path fill="currentColor" stroke="none" d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54l-.02-2.1c-3.13.68-3.8-1.33-3.8-1.33-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.4-1.22.72-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.64 0c2.15-1.45 3.09-1.15 3.09-1.15.62 1.55.24 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.32-2.63 5.27-5.15 5.55.41.35.77 1.03.77 2.08l-.01 3.1c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/>'],
+];
 coverHero.querySelector(".cover-content").innerHTML = `
   <div class="cover-identity">${profilePhoto}<h1>Zihan Guo <span lang="zh-Hans">郭子涵</span></h1></div>
-  <div class="bio-copy">${bio}</div>`;
+  <div class="bio-copy">${bio}</div>
+  <nav class="cover-socials" aria-label="Profiles and contact">
+    ${coverSocials.map(([label, url, icon]) => `<a href="${url}" aria-label="${label}" title="${label}">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"
+        stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></a>`).join("")}
+  </nav>
+  <a class="cover-scroll" href="#publications" aria-label="Scroll to explore publications">Scroll to explore<span aria-hidden="true">↓</span></a>`;
 
 const coverFilm = coverHero.querySelector("video");
 let heroVisible = false;

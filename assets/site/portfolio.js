@@ -149,22 +149,23 @@ const projects = [
   },
 ];
 
-const layouts = {index: "Index", cinema: "Cinema", folio: "Folio", minimal: "Minimal", cover: "Cover", reel: "Reel", academic: "Academic"};
 const layout = document.documentElement.dataset.style || document.documentElement.dataset.layout;
 const main = document.getElementById("portfolio");
 const dialog = document.getElementById("detail");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const lab = "https://www.xenobot.group/";
 const github = "https://github.com/guozh52";
+const googleScholar = "https://scholar.google.com/citations?user=TDSUE6AAAAAJ";
 const bio = `
-  <p>I am a third-year PhD student in mechanical engineering at Northwestern University, advised by Professor <a href="https://skriegman.github.io/">Sam Kriegman</a> in the <a href="${lab}">Xenobot Lab</a>. Previously, I earned my Master of Science in Mechanical Engineering in 2024 from Columbia University, where I specialized in robotics and control and conducted research in the <a href="https://www.creativemachineslab.com/">Creative Machines Lab</a> under the supervision of Professor <a href="https://www.hodlipson.com/">Hod Lipson</a>. I received my Bachelor of Engineering in Theoretical and Applied Mechanics from Sun Yat-sen University in 2022.</p>
-  <p>My research focuses on AI-assisted design for robotic systems, particularly the co-design of dexterous robot hands. I also develop an automated sim-to-real pipeline that turns simulated designs into physical prototypes.</p>`;
+  <p>I am a 3rd-year PhD student in mechanical engineering at <a class="school-link" href="https://www.northwestern.edu/">Northwestern University</a>, advised by Professor <a href="https://skriegman.github.io/">Sam Kriegman</a> in the <a href="${lab}">Xenobot Lab</a>. Previously, I earned my Master of Science in Mechanical Engineering in 2024 from <a class="school-link" href="https://www.columbia.edu/">Columbia University</a>, where I specialized in robotics and conducted research in the <a href="https://www.creativemachineslab.com/">Creative Machines Lab</a> under the supervision of Professor <a href="https://www.hodlipson.com/">Hod Lipson</a>. I received my Bachelor of Engineering in Theoretical and Applied Mechanics from <a class="school-link" href="https://www.sysu.edu.cn/sysuen/">Sun Yat-sen University</a> in 2022.</p>
+  <p>I’m interested in AI-assisted design for robotic systems. My current research focuses on the co-design of dexterous robot hands and their controllers. Longer term, I’d like to advance robotic dexterity and build CAD agents that help engineers design complete mechanical systems.</p>`;
 const portrait = "assets/profile/portrait.webp";
 const profilePhoto = `<button class="portrait-link" type="button" data-about aria-label="About Zihan Guo"><img src="${portrait}" width="1280" height="1600" alt="Portrait of Zihan Guo"></button>`;
 const projectById = new Map([...publications, ...projects].map(work => [work.id, work]));
 const asset = (project, file) => `assets/projects/${project.folder}/${file}`;
 const closeIcon = '<span class="close-icon" aria-hidden="true"></span>';
 const authorLinks = `<div class="author-links"><a href="${github}">GitHub</a></div>`;
+const scholarLink = `<div class="author-links"><a href="${googleScholar}">Google Scholar</a></div>`;
 const cn = '<span class="chinese" lang="zh-Hans">郭子涵</span>';
 
 function arxivRelease({paperTitle, paper}) {
@@ -229,24 +230,17 @@ const activePalette = initialPreference("palette", paletteKey, palettes, "paper"
 document.documentElement.dataset.tone = activePalette;
 updateViewUrl("palette", activePalette, "paper");
 
-document.getElementById("masthead").innerHTML = `
-  <div class="bar-inner">
-    <a class="brand" href="${layout}.html" aria-label="Zihan Guo, home"><span class="monogram" aria-hidden="true">zg.</span><span class="brand-label">Research portfolio</span></a>
-    <div class="bar-tools">
-      <button class="about-button" type="button" data-about>About</button>
-      <nav class="layout-switch" aria-label="Compare portfolio layouts">
-        ${Object.entries(layouts).map(([key, label]) => `<a href="${key}.html" ${layout === key ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
-      </nav>
-      <details class="palette-picker">
-        <summary aria-label="Palette for ${layouts[layout]}, ${palettes[activePalette]}"><span class="palette-dot" aria-hidden="true"></span>Palette</summary>
-        <fieldset class="palette-menu"><legend class="visually-hidden">Color palette for ${layouts[layout]}</legend>
-          ${Object.entries(palettes).map(([tone, name]) => `<label class="palette-option">
-            <input type="radio" name="palette" value="${tone}" ${tone === activePalette ? "checked" : ""}>
-            <span class="palette-swatch" data-tone="${tone}" aria-hidden="true"></span><span>${name}</span>
-            <span class="palette-check" aria-hidden="true"></span></label>`).join("")}
-        </fieldset>
-      </details>
-    </div>
+document.getElementById("site-footer").innerHTML = `
+  <div class="footer-inner">
+    <details class="palette-picker">
+      <summary aria-label="Palette for Cover, ${palettes[activePalette]}"><span class="palette-dot" aria-hidden="true"></span>Palette</summary>
+      <fieldset class="palette-menu"><legend class="visually-hidden">Color palette for Cover</legend>
+        ${Object.entries(palettes).map(([tone, name]) => `<label class="palette-option">
+          <input type="radio" name="palette" value="${tone}" ${tone === activePalette ? "checked" : ""}>
+          <span class="palette-swatch" data-tone="${tone}" aria-hidden="true"></span><span>${name}</span>
+          <span class="palette-check" aria-hidden="true"></span></label>`).join("")}
+      </fieldset>
+    </details>
   </div>`;
 
 const palettePicker = document.querySelector(".palette-picker");
@@ -255,7 +249,7 @@ palettePicker.addEventListener("change", event => {
   const tone = event.target.value;
   if (!Object.hasOwn(palettes, tone)) return;
   document.documentElement.dataset.tone = tone;
-  paletteToggle.setAttribute("aria-label", `Palette for ${layouts[layout]}, ${palettes[tone]}`);
+  paletteToggle.setAttribute("aria-label", `Palette for Cover, ${palettes[tone]}`);
   try {
     localStorage.setItem(paletteKey, tone);
   } catch {
@@ -281,9 +275,25 @@ function thumbnail(project) {
     ${project.video ? '<span class="video-mark" aria-hidden="true"><i></i></span>' : ""}</span>`;
 }
 
+function publicationTitleLink(work, className = "plain-title") {
+  const url = work.website || work.preprint || work.paper;
+  return `<a class="${className}" href="${url}">${work.paperTitle}</a>`;
+}
+
+function publicationCard(work) {
+  const cinema = layout === "cinema";
+  const action = cinema ? `data-select="${work.id}" aria-pressed="false"` : `data-project="${work.id}"`;
+  return `<article class="${cinema ? "screen-choice" : "project-card"}" data-project="${work.id}">
+    ${thumbnail(work)}
+    <button type="button" class="card-preview" ${action} aria-label="Preview ${work.paperTitle}"></button>
+    <span class="card-copy">${publicationTitleLink(work, "project-title")}<span class="project-field">${work.venue}</span></span>
+    ${cinema ? '<span class="choice-mark" aria-hidden="true"></span>' : ""}
+  </article>`;
+}
+
 function projectCard(work) {
-  return `<button type="button" class="project-card" data-project="${work.id}" aria-label="View ${work.paperTitle || work.title}">
-    ${thumbnail(work)}<span class="card-copy"><span class="project-title">${work.paperTitle || work.title}</span>
+  return `<button type="button" class="project-card" data-project="${work.id}" aria-label="View ${work.title}">
+    ${thumbnail(work)}<span class="card-copy"><span class="project-title">${work.title}</span>
     <span class="project-field">${work.venue || work.field}</span></span>
   </button>`;
 }
@@ -327,8 +337,8 @@ function byline(paper) {
 
 function paperLinks(paper) {
   const links = [
-    [paper.paper, "Paper"],
     [paper.website, "Project page"],
+    [paper.paper, "Paper"],
     [paper.videoUrl, "Video"],
     [paper.preprint, "arXiv"],
     [paper.demo, "Demo video"],
@@ -372,9 +382,9 @@ function renderIndex() {
     </section>
     <section id="publications" tabindex="-1" aria-labelledby="publications-heading">
       ${heading("Publications")}
-      <div class="index-grid">${publications.map(projectCard).join("")}</div>
+      <div class="index-grid">${publications.map(publicationCard).join("")}</div>
     </section>
-    <div class="front-foot">${lowerNav}</div></div>${lowerSections()}`;
+    <div class="front-foot">${scholarLink}${lowerNav}</div></div>${lowerSections()}`;
 }
 
 function renderFolio() {
@@ -388,15 +398,15 @@ function renderFolio() {
     <section id="publications" tabindex="-1" aria-labelledby="publications-heading">
       ${heading("Publications")}
       <div class="folio-featured">
-        ${publications.slice(0, 2).map(projectCard).join("")}
+        ${publications.slice(0, 2).map(publicationCard).join("")}
       </div>
-      <div class="folio-archive">${publications.slice(2).map(projectCard).join("")}</div>
-    </section><div class="front-foot">${lowerNav}</div></div>${lowerSections()}`;
+      <div class="folio-archive">${publications.slice(2).map(publicationCard).join("")}</div>
+    </section><div class="front-foot">${scholarLink}${lowerNav}</div></div>${lowerSections()}`;
 }
 
 function minimalRow(work) {
   const title = work.paper
-    ? `<a class="plain-title" href="${work.paper}">${work.paperTitle}</a>`
+    ? publicationTitleLink(work)
     : `<button type="button" class="plain-title" data-project="${work.id}">${work.title}</button>`;
   return `<article class="plain-row"><div class="plain-entry"><div class="plain-meta">${work.venue || work.field}</div>
     <h3>${title}</h3></div>${mediaButton(work)}</article>`;
@@ -420,12 +430,12 @@ function renderReel() {
       </div></aside>
     <section id="publications" tabindex="-1" aria-labelledby="publications-heading">
       ${heading("Publications")}<div class="plain-list">${publications.map(minimalRow).join("")}</div>
-    </section><div class="front-foot">${authorLinks}</div></div>${lowerSections(minimalRow)}`;
+    </section><div class="front-foot">${scholarLink}</div></div>${lowerSections(minimalRow)}`;
 }
 
 function academicEntry(paper) {
   return `<article class="citation-row">${mediaButton(paper)}<div class="citation-copy">
-    <h3><a href="${paper.paper}">${paper.paperTitle}</a></h3>
+    <h3>${publicationTitleLink(paper)}</h3>
     <p class="venue">${paper.venue}</p>
   </div></article>`;
 }
@@ -441,6 +451,7 @@ function renderAcademic() {
     </section>
     <section id="publications" tabindex="-1" aria-labelledby="publications-heading">
       ${heading("Publications")}<div class="citations">${publications.map(academicEntry).join("")}</div>
+      <div class="front-foot">${scholarLink}</div>
     </section></div>${lowerSections()}`;
 }
 
@@ -470,10 +481,8 @@ function renderCinema() {
     </section>
     <section class="screen-index" id="publications" tabindex="-1" aria-labelledby="publications-heading">
       ${heading("Publications")}
-      <div class="screen-list">${publications.map(p => `<button type="button" class="screen-choice" data-select="${p.id}" aria-pressed="false">
-        ${thumbnail(p)}<span class="card-copy"><span class="project-title">${p.paperTitle}</span><span class="project-field">${p.venue}</span></span>
-        <span class="choice-mark" aria-hidden="true"></span></button>`).join("")}</div>
-      <div class="front-foot">${lowerNav}</div>
+      <div class="screen-list">${publications.map(publicationCard).join("")}</div>
+      <div class="front-foot">${scholarLink}${lowerNav}</div>
     </section></div>${lowerSections()}`;
   transport = main.querySelector(".film-toggle");
   filmOpener = main.querySelector(".film-open");
@@ -567,7 +576,7 @@ function openProject(project, opener) {
   showDetail(`
     <div class="detail-head"><span class="detail-label">${project.detailVenue || project.venue || project.field}</span>${closeButton()}</div>
     <div class="detail-media">${media}</div>
-    <div class="detail-text"><h2 id="detail-title">${project.paperTitle || project.title}</h2>
+    <div class="detail-text"><h2 id="detail-title">${project.paper ? publicationTitleLink(project) : project.title}</h2>
     ${project.authors ? `<p class="detail-authors">${byline(project)}</p>` : ""}
     <p>${project.text}</p>${project.paper ? paperLinks(project) : ""}
     ${project.creditHtml ? `<p class="media-credit">${project.creditHtml}</p>` : ""}</div>`, opener, "project");
@@ -654,7 +663,5 @@ document.addEventListener("visibilitychange", () => {
   else startFilm();
 });
 
-const renderers = {index: renderIndex, cinema: renderCinema, folio: renderFolio, reel: renderReel, academic: renderAcademic};
-if (layout === "minimal" || layout === "cover") renderMinimalStudy();
-else renderers[layout]();
+renderMinimalStudy();
 enableHoverPreviews();
