@@ -13,15 +13,30 @@ const coverSocials = [
   ["GitHub", github,
     '<path fill="currentColor" stroke="none" d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54l-.02-2.1c-3.13.68-3.8-1.33-3.8-1.33-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.4-1.22.72-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.64 0c2.15-1.45 3.09-1.15 3.09-1.15.62 1.55.24 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.32-2.63 5.27-5.15 5.55.41.35.77 1.03.77 2.08l-.01 3.1c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/>'],
 ];
+const languageUrl = new URL(location.href);
+if (chinese) languageUrl.searchParams.delete("lang");
+else languageUrl.searchParams.set("lang", "zh");
+const switcher = document.createElement("a");
+switcher.className = "language-switch";
+switcher.href = languageUrl.href;
+switcher.lang = switcher.hreflang = chinese ? "en" : "zh-CN";
+switcher.textContent = chinese ? "English" : "中文";
+document.querySelector(".skip-link").textContent = label("Skip to publications");
+coverHero.setAttribute("aria-label", label("Introduction"));
+if (chinese) {
+  document.title = "郭子涵 Zihan Guo · 个人主页";
+  document.querySelector('meta[name="description"]').content = "郭子涵在 Northwestern University 研究 AI 辅助机器人设计与灵巧手的结构和控制协同设计。";
+}
 coverHero.querySelector(".cover-content").innerHTML = `
   <div class="cover-identity">${profilePhoto}<h1>Zihan Guo <span lang="zh-Hans">郭子涵</span></h1></div>
   <div class="bio-copy">${bio}</div>
-  <nav class="cover-socials" aria-label="Profiles and contact">
-    ${coverSocials.map(([label, url, icon]) => `<a href="${url}" aria-label="${label}" title="${label}">
+  <nav class="cover-socials" aria-label="${label("Profiles and contact")}">
+    ${coverSocials.map(([name, url, icon]) => `<a href="${url}" aria-label="${label(name)}" title="${label(name)}">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"
         stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></a>`).join("")}
   </nav>
-  <a class="cover-scroll" href="#publications" aria-label="Scroll to explore publications">Scroll to explore<span aria-hidden="true">↓</span></a>`;
+  <div class="cover-controls"><a class="cover-scroll" href="#publications" aria-label="${label("Scroll to explore publications")}">${label("Scroll to explore")}<span aria-hidden="true">↓</span></a></div>`;
+coverHero.querySelector(".cover-controls").append(switcher);
 
 const coverFilm = coverHero.querySelector("video");
 let heroVisible = false;

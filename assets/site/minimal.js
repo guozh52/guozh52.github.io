@@ -87,10 +87,10 @@ function studyRow(work) {
     ? `<video class="study-loop" src="${asset(work, work.previewVideo || "preview-loop.mp4")}" poster="${asset(work, work.cover)}" width="576" height="324" muted loop playsinline ${reducedMotion.matches ? 'preload="none"' : 'preload="auto" autoplay'} aria-hidden="true"></video>`
     : `<img src="${asset(work, work.cover)}" alt="" loading="lazy">`;
   return `<article class="plain-row study-row" data-study="${work.id}" aria-labelledby="study-title-${work.id}">
-    <div class="plain-entry"><div class="plain-meta">${work.venue || work.field}</div>
+    <div class="plain-entry"><div class="plain-meta">${label(work.venue || work.field)}</div>
       <h3 id="study-title-${work.id}">${title}</h3>
       ${work.paper ? `<p class="study-authors">${byline(work)}</p>${studyPaperLinks(work)}` : ""}</div>
-    <button class="study-thumb" type="button" data-peek aria-controls="work-preview" aria-expanded="false" aria-label="Preview ${work.title}">${media}</button>
+    <button class="study-thumb" type="button" data-peek aria-controls="work-preview" aria-expanded="false" aria-label="${label("Preview")} ${work.title}">${media}</button>
   </article>`;
 }
 
@@ -101,26 +101,26 @@ function renderMinimalStudy() {
       ${heading("Publications")}<div class="plain-list">${publications.map(studyRow).join("")}</div>
     </section>
     <div class="study-rail"><div class="study-sticky">
-      <aside class="study-panel" id="work-preview" role="region" aria-label="Work preview" hidden></aside>
+      <aside class="study-panel" id="work-preview" role="region" aria-label="${label("Work preview")}" hidden></aside>
     </div></div>
     <div class="front-foot">${scholarLink}</div>${lowerSections(studyRow)}`;
   setupStudyPreview();
 }
 
 function studyPanelContent(work) {
-  const note = studyNotes[work.id];
+  const note = chinese ? {...studyNotes[work.id], ...worksZh[work.id]} : studyNotes[work.id];
   const file = note.detailImage || work.image || work.cover;
   return `<div class="study-panel-head">
     <div><p>${work.title}</p>${work.paper ? studyPaperLinks(work) : ""}</div>
-    <button type="button" class="study-dismiss" aria-label="Close preview" data-dismiss>${closeIcon}</button></div>
+    <button type="button" class="study-dismiss" aria-label="${label("Close preview")}" data-dismiss>${closeIcon}</button></div>
     <figure class="study-figure"><div class="study-close-frame">
       <img src="${asset(work, file)}" alt="">
       ${work.video ? '<canvas width="576" height="324" aria-hidden="true" hidden></canvas>' : ""}
       </div><figcaption>${note.caption}</figcaption></figure>
     ${work.creditHtml ? `<p class="study-credit">${work.creditHtml}</p>` : ""}
-    <div class="study-tabs" role="tablist" aria-label="Preview details">
-      ${Object.entries(studySections).map(([id, label]) => `<button type="button" role="tab" id="tab-${id}"
-        data-section="${id}" aria-controls="detail-${id}">${label}</button>`).join("")}
+    <div class="study-tabs" role="tablist" aria-label="${label("Preview details")}">
+      ${Object.entries(studySections).map(([id, name]) => `<button type="button" role="tab" id="tab-${id}"
+        data-section="${id}" aria-controls="detail-${id}">${label(name)}</button>`).join("")}
     </div>
     <div id="detail-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
       <h3 class="study-question">${note.question}</h3><p class="study-answer">${note.answer}</p>
@@ -131,8 +131,8 @@ function studyPanelContent(work) {
         `<li><strong>${verb}</strong><p>${detail}</p></li>`).join("")}</ol>
     </div>
     <div class="study-actions">
-      ${work.demo ? `<a href="${work.demo}">Demo video</a>` : ""}
-      <button type="button" data-project="${work.id}">${work.video ? "Full video" : "Project details"}</button></div>`;
+      ${work.demo ? `<a href="${work.demo}">${label("Demo video")}</a>` : ""}
+      <button type="button" data-project="${work.id}">${label(work.video ? "Full video" : "Project details")}</button></div>`;
 }
 
 // The magnified view shares the thumbnail's decoded frames and playback position.
@@ -232,7 +232,7 @@ function setupStudyPreview() {
     markRow(row, true);
     placePreview();
     panel.innerHTML = studyPanelContent(work);
-    panel.setAttribute("aria-label", `${work.title} · Close-up`);
+    panel.setAttribute("aria-label", `${work.title} · ${label("Close-up")}`);
     selectSection(section);
     panel.hidden = false;
     if (wide.matches) sticky.scrollTop = 0;

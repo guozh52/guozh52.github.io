@@ -71,7 +71,7 @@ const publications = [
     title: "CarbonFish",
     paperTitle: "CarbonFish — A Bistable Underactuated Compliant Fish Robot Capable of High Frequency Undulation",
     authors: ["Zechen Xiong", "Zihan Guo", "Mark Liu", "Jialong Ning", "Hod Lipson"],
-    venue: "arXiv preprint · 2023",
+    venue: "arXiv · 2023",
     paper: "https://arxiv.org/abs/2311.03223",
     demo: "https://www.youtube.com/watch?v=KkzBR8yb-OY",
     field: "Soft robotics",
@@ -149,6 +149,19 @@ const projects = [
   },
 ];
 
+if (chinese) {
+  for (const work of [...publications, ...projects]) {
+    const copy = worksZh[work.id];
+    work.text = copy.text || copy.answer;
+    work.alt = copy.caption;
+    if (copy.title) work.title = copy.title;
+    if (copy.field) work.field = copy.field;
+    if (work.creditHtml) work.creditHtml = work.creditHtml
+      .replace("Video and cover still from the", "视频及封面来源：")
+      .replace("GeoTact team", "GeoTact 团队")
+      .replace("Photo cropped from", "图片裁自");
+  }
+}
 const layout = document.documentElement.dataset.style || document.documentElement.dataset.layout;
 const main = document.getElementById("portfolio");
 const dialog = document.getElementById("detail");
@@ -156,11 +169,11 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const lab = "https://www.xenobot.group/";
 const github = "https://github.com/guozh52";
 const googleScholar = "https://scholar.google.com/citations?user=TDSUE6AAAAAJ";
-const bio = `
+const bio = chinese ? bioZh : `
   <p>I am a 3rd-year PhD student in mechanical engineering at <a class="school-link" href="https://www.northwestern.edu/">Northwestern University</a>, advised by Professor <a href="https://skriegman.github.io/">Sam Kriegman</a> in the <a href="${lab}">Xenobot Lab</a>. Previously, I earned my Master of Science in Mechanical Engineering in 2024 from <a class="school-link" href="https://www.columbia.edu/">Columbia University</a>, where I specialized in robotics and conducted research in the <a href="https://www.creativemachineslab.com/">Creative Machines Lab</a> under the supervision of Professor <a href="https://www.hodlipson.com/">Hod Lipson</a>. I received my Bachelor of Engineering in Theoretical and Applied Mechanics from <a class="school-link" href="https://www.sysu.edu.cn/sysuen/">Sun Yat-sen University</a> in 2022.</p>
   <p>I’m interested in AI-assisted design for robotic systems. My current research focuses on the co-design of dexterous robot hands and their controllers. Longer term, I’d like to advance robotic dexterity and build CAD agents that help engineers design complete mechanical systems.</p>`;
 const portrait = "assets/profile/portrait.webp";
-const profilePhoto = `<button class="portrait-link" type="button" data-about aria-label="About Zihan Guo"><img src="${portrait}" width="1280" height="1600" alt="Portrait of Zihan Guo"></button>`;
+const profilePhoto = `<button class="portrait-link" type="button" data-about aria-label="${label("About Zihan Guo")}"><img src="${portrait}" width="1280" height="1600" alt="${label("Portrait of Zihan Guo")}"></button>`;
 const projectById = new Map([...publications, ...projects].map(work => [work.id, work]));
 const asset = (project, file) => `assets/projects/${project.folder}/${file}`;
 const closeIcon = '<span class="close-icon" aria-hidden="true"></span>';
@@ -169,10 +182,12 @@ const scholarLink = `<div class="author-links"><a href="${googleScholar}">Google
 const cn = '<span class="chinese" lang="zh-Hans">郭子涵</span>';
 
 function arxivRelease({paperTitle, paper}) {
+  if (chinese) return `我们在 arXiv 上发布了 <a href="${paper}">${paperTitle}</a>。`;
   return `We released <a href="${paper}">${paperTitle}</a> on arXiv.`;
 }
 
 function paperAcceptance({paperTitle, paper, venue}) {
+  if (chinese) return `<a href="${paper}">${paperTitle}</a> 被 ${venue} 接收。`;
   return `<a href="${paper}">${paperTitle}</a> was accepted to ${venue}.`;
 }
 
@@ -185,8 +200,8 @@ const recentNews = [
   {date: "2025-08-20", label: "Aug 2025", text: paperAcceptance({
     paperTitle: "GeoTact", paper: "https://doi.org/10.1007/s10514-025-10212-9", venue: "<em>Autonomous Robots</em>",
   })},
-  {date: "2024", label: "2024", text: 'I joined the <a href="https://www.xenobot.group/team">Xenobot Lab</a> at Northwestern University to start my PhD.'},
-  {date: "2024", label: "2024", text: 'I earned my M.S. in mechanical engineering at Columbia University.'},
+  {date: "2024", label: "2024", text: chinese ? '我加入了 Northwestern University 的 <a href="https://www.xenobot.group/team">Xenobot Lab</a>，开始攻读博士学位。' : 'I joined the <a href="https://www.xenobot.group/team">Xenobot Lab</a> at Northwestern University to start my PhD.'},
+  {date: "2024", label: "2024", text: chinese ? '我获得了 Columbia University 机械工程理学硕士学位。' : 'I earned my M.S. in mechanical engineering at Columbia University.'},
   {date: "2023-06", label: "Jun 2023", text: paperAcceptance(projectById.get("soft-gripper"))},
 ];
 
@@ -200,6 +215,7 @@ const palettes = {
   paper: "Paper", graphite: "Graphite", slate: "Slate Blue", sage: "Sage",
   petrol: "Petrol", clay: "Clay", plum: "Plum", original: "Original",
 };
+const paletteName = name => chinese && name === "Paper" ? "纸白" : label(name);
 const paletteKey = `portfolio.palette.${layout}`;
 function initialPreference(parameter, storageKey, options, fallback) {
   const requested = new URL(location.href).searchParams.get(parameter);
@@ -233,11 +249,11 @@ updateViewUrl("palette", activePalette, "paper");
 document.getElementById("site-footer").innerHTML = `
   <div class="footer-inner">
     <details class="palette-picker">
-      <summary aria-label="Palette for Cover, ${palettes[activePalette]}"><span class="palette-dot" aria-hidden="true"></span>Palette</summary>
-      <fieldset class="palette-menu"><legend class="visually-hidden">Color palette for Cover</legend>
+      <summary aria-label="${label("Palette for Cover")}, ${paletteName(palettes[activePalette])}"><span class="palette-dot" aria-hidden="true"></span>${label("Palette")}</summary>
+      <fieldset class="palette-menu"><legend class="visually-hidden">${label("Color palette for Cover")}</legend>
         ${Object.entries(palettes).map(([tone, name]) => `<label class="palette-option">
           <input type="radio" name="palette" value="${tone}" ${tone === activePalette ? "checked" : ""}>
-          <span class="palette-swatch" data-tone="${tone}" aria-hidden="true"></span><span>${name}</span>
+          <span class="palette-swatch" data-tone="${tone}" aria-hidden="true"></span><span>${paletteName(name)}</span>
           <span class="palette-check" aria-hidden="true"></span></label>`).join("")}
       </fieldset>
     </details>
@@ -249,7 +265,7 @@ palettePicker.addEventListener("change", event => {
   const tone = event.target.value;
   if (!Object.hasOwn(palettes, tone)) return;
   document.documentElement.dataset.tone = tone;
-  paletteToggle.setAttribute("aria-label", `Palette for Cover, ${palettes[tone]}`);
+  paletteToggle.setAttribute("aria-label", `${label("Palette for Cover")}, ${paletteName(palettes[tone])}`);
   try {
     localStorage.setItem(paletteKey, tone);
   } catch {
@@ -299,7 +315,7 @@ function projectCard(work) {
 }
 
 function heading(title) {
-  return `<div class="section-heading"><h2 id="${title.toLowerCase().replaceAll(" ", "-")}-heading">${title}</h2></div>`;
+  return `<div class="section-heading"><h2 id="${title.toLowerCase().replaceAll(" ", "-")}-heading">${label(title)}</h2></div>`;
 }
 
 const authorProfiles = {
@@ -343,7 +359,7 @@ function paperLinks(paper) {
     [paper.preprint, "arXiv"],
     [paper.demo, "Demo video"],
   ];
-  return `<span class="paper-links">${links.filter(([url]) => url).map(([url, label]) => `<a href="${url}">${label}</a>`).join("")}</span>`;
+  return `<span class="paper-links">${links.filter(([url]) => url).map(([url, label]) => `<a href="${url}">${chinese ? labelsZh[label] || label : label}</a>`).join("")}</span>`;
 }
 
 function mediaButton(work) {
@@ -356,14 +372,14 @@ const lowerNav = `<nav class="lower-nav" aria-label="More sections">${lowerLinks
 function lowerSections(rowRenderer = projectCard) {
   return `<section class="news-section" id="news" tabindex="-1" aria-labelledby="recent-news-heading">
     ${heading("Recent News")}<ol class="news-list">
-      ${recentNews.map(item => `<li><time datetime="${item.date}">${item.label}</time><p>${item.text}</p></li>`).join("")}
+      ${recentNews.map(item => `<li><time datetime="${item.date}">${chinese ? item.date.slice(0, 4) + "年" + (item.date.length > 4 ? Number(item.date.slice(5, 7)) + "月" : "") : item.label}</time><p>${item.text}</p></li>`).join("")}
     </ol></section>
     <section class="education-section" id="education" tabindex="-1" aria-labelledby="education-heading">
       ${heading("Education")}<ul class="education-list">
         ${education.map(({school, degree, start, end, logo, url}) => `<li>
           <img src="assets/education/${logo}" width="44" height="44" alt="">
-          <div><h3><a href="${url}">${school}</a></h3><p>${degree}</p></div>
-          <span class="education-years"><time datetime="${start}">${start}</time>–${end ? `<time datetime="${end}">${end}</time>` : "Present"}</span>
+          <div><h3><a href="${url}">${school}</a></h3><p>${label(degree)}</p></div>
+          <span class="education-years"><time datetime="${start}">${start}</time>–${end ? `<time datetime="${end}">${end}</time>` : label("Present")}</span>
         </li>`).join("")}
       </ul></section>
     <section class="projects-section" id="projects" tabindex="-1" aria-labelledby="projects-heading">
@@ -566,7 +582,7 @@ function showDetail(contents, opener, kind) {
 }
 
 function closeButton() {
-  return `<button type="button" class="detail-close" data-close aria-label="Close">${closeIcon}</button>`;
+  return `<button type="button" class="detail-close" data-close aria-label="${label("Close")}">${closeIcon}</button>`;
 }
 
 function openProject(project, opener) {
@@ -574,7 +590,7 @@ function openProject(project, opener) {
     ? `<video src="${asset(project, project.video)}" poster="${asset(project, project.cover)}" controls muted playsinline preload="metadata" aria-label="${project.alt}"></video>`
     : `<img src="${asset(project, project.image || project.cover)}" alt="${project.alt}">`;
   showDetail(`
-    <div class="detail-head"><span class="detail-label">${project.detailVenue || project.venue || project.field}</span>${closeButton()}</div>
+    <div class="detail-head"><span class="detail-label">${label(project.detailVenue || project.venue || project.field)}</span>${closeButton()}</div>
     <div class="detail-media">${media}</div>
     <div class="detail-text"><h2 id="detail-title">${project.paper ? publicationTitleLink(project) : project.title}</h2>
     ${project.authors ? `<p class="detail-authors">${byline(project)}</p>` : ""}
@@ -623,8 +639,8 @@ function enableHoverPreviews() {
 
 function openAbout(opener) {
   showDetail(`
-    <div class="detail-head"><span class="detail-label">About</span>${closeButton()}</div>
-    <div class="about-body"><img class="about-portrait" src="${portrait}" alt="Zihan Guo outdoors">
+    <div class="detail-head"><span class="detail-label">${label("About")}</span>${closeButton()}</div>
+    <div class="about-body"><img class="about-portrait" src="${portrait}" alt="${label("Zihan Guo outdoors")}">
       <div><div class="about-name">${cn}<h2 id="detail-title">Zihan Guo</h2></div>
       <div class="bio-copy">${bio}</div>
       ${authorLinks}</div></div>`, opener, "about");
