@@ -59,11 +59,12 @@ const publications = [
     paper: "https://arxiv.org/abs/2402.04536",
     website: "https://jxu.ai/geotact/",
     field: "Tactile manipulation",
-    cover: "retrieval.webp",
+    cover: "yinsen-preview.webp",
+    previewVideo: "yinsen-preview.mp4",
     video: "retrieval.mp4",
     alt: "A tactile robotic gripper retrieving a buried can from a bin of granular material",
     text: "A robot uses tactile feedback to locate and grasp objects hidden from view. In this trial, its gripper reaches into the granular material and retrieves a can.",
-    creditHtml: 'Video and cover still from the <a href="https://jxu.ai/geotact/">GeoTact team</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>',
+    creditHtml: 'Cover preview: <a href="https://yjia.net/#publications">Yinsen Jia</a> · Full video: <a href="https://jxu.ai/geotact/">GeoTact team</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>',
   },
   {
     id: "carbonfish",
@@ -75,10 +76,10 @@ const publications = [
     paper: "https://arxiv.org/abs/2311.03223",
     demo: "https://www.youtube.com/watch?v=KkzBR8yb-OY",
     field: "Soft robotics",
-    cover: "carbonfish-side.webp",
-    alt: "Side view of the CarbonFish prototype with its carbon-fiber body and wide tail fin",
+    cover: "figure-1.webp",
+    alt: "Side, front and exploded views of CarbonFish",
     text: "A single servo flexes a prestressed carbon-fiber frame. As the frame snaps between two stable shapes, the tail beats from side to side at up to 10 Hz.",
-    creditHtml: 'Photo cropped from <a href="https://arxiv.org/pdf/2311.03223#page=5">Fig. 5B, Xiong et al.</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>',
+    creditHtml: '<a href="https://arxiv.org/pdf/2311.03223#page=1">Fig. 1, Xiong et al.</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>',
   },
   {
     id: "soft-gripper",
@@ -157,7 +158,7 @@ if (chinese) {
     if (copy.title) work.title = copy.title;
     if (copy.field) work.field = copy.field;
     if (work.creditHtml) work.creditHtml = work.creditHtml
-      .replace("Video and cover still from the", "视频及封面来源：")
+      .replace("Cover preview:", "封面视频：").replace("Full video:", "完整视频：")
       .replace("GeoTact team", "GeoTact 团队")
       .replace("Photo cropped from", "图片裁自");
   }

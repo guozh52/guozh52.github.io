@@ -19,7 +19,7 @@ const labelsZh = {
 };
 function label(text) { return chinese ? labelsZh[text] || text : text; }
 const bioZh = `
-  <p>我目前在 <a class="school-link" href="https://www.northwestern.edu/">Northwestern University</a> 攻读机械工程博士学位，今年是第三年。我的导师是 <a href="https://www.xenobot.group/">Xenobot Lab</a> 的 <a href="https://skriegman.github.io/">Sam Kriegman</a> 教授。2024 年，我获得了 <a class="school-link" href="https://www.columbia.edu/">Columbia University</a> 机械工程理学硕士学位，主攻机器人方向，在 <a href="https://www.creativemachineslab.com/">Creative Machines Lab</a> 跟随 <a href="https://www.hodlipson.com/">Hod Lipson</a> 教授开展研究。2022 年，我毕业于 <a class="school-link" href="https://www.sysu.edu.cn/sysuen/">Sun Yat-sen University</a>，获得理论与应用力学工学学士学位。</p>
+  <p>我目前在 <a class="school-link" href="https://www.northwestern.edu/">Northwestern University</a> 攻读机械工程博士学位。我的导师是 <a href="https://www.xenobot.group/">Xenobot Lab</a> 的 <a href="https://skriegman.github.io/">Sam Kriegman</a> 教授。2024 年，我获得了 <a class="school-link" href="https://www.columbia.edu/">Columbia University</a> 机械工程理学硕士学位，主攻机器人方向，在 <a href="https://www.creativemachineslab.com/">Creative Machines Lab</a> 跟随 <a href="https://www.hodlipson.com/">Hod Lipson</a> 教授开展研究。2022 年，我毕业于 <a class="school-link" href="https://www.sysu.edu.cn/sysuen/">Sun Yat-sen University</a>，获得理论与应用力学工学学士学位。</p>
   <p>我对用 AI 辅助设计机器人系统感兴趣，目前研究如何协同设计灵巧手的机械结构与控制器。未来，我希望进一步提升机器人的灵巧操作能力，也希望开发能帮助工程师设计完整机械系统的 CAD 智能体。</p>`;
 
 // Paper titles, author names, institutions and venues keep their published spellings.
@@ -56,7 +56,7 @@ const worksZh = {
     text: "单个舵机驱动预应力碳纤维骨架在两个稳定形态之间切换，使鱼尾以最高 10 Hz 的频率左右摆动。",
     question: "只用一个电机，机器鱼的尾巴能摆多快？", answer: "碳纤维骨架弯曲时储存弹性能。一个舵机驱动骨架在两个稳定形态间快速切换，带动鱼尾来回摆动。",
     result: "最高 10 Hz", finding: "原型机的尾部每秒可完成约十个摆动周期。",
-    caption: "组装后的 CarbonFish 从头到尾长 270 毫米。",
+    caption: "CarbonFish 的侧视图、正视图和分解图展示了机身骨架、电子元件和尾鳍。",
     steps: [["建模","分析骨架材料和形状对触发形态切换所需力矩的影响。"],["组装","给碳纤维骨架施加预应力，安装尾鳍和防水舵机。"],["测试","将原型机的最高摆尾频率与模型预测进行比较。"]]
   },
   "soft-gripper": {

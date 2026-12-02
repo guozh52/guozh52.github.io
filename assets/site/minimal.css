@@ -123,3 +123,5 @@
   .study-panel { padding: 0 .42rem .25rem; }
   .study-actions { margin-top: .8rem; }
 }
+
+[data-study="carbonfish"] .study-thumb img { object-fit: contain; background: white; }

@@ -1,4 +1,4 @@
-.cover-opening { display: flex; flex-direction: column; min-height: calc(100vh - 3.75rem); min-height: calc(100svh - 3.75rem); }
+.cover-opening { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 .cover-hero {
   flex: 1; position: relative; isolation: isolate; display: flex; align-items: center;
   padding: clamp(2rem, 5vh, 4rem) clamp(1.25rem, 5vw, 6rem) clamp(1rem, 3vh, 2rem);

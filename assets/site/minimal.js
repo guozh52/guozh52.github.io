@@ -34,7 +34,7 @@ const studyNotes = {
     answer: "A carbon-fiber frame stores elastic energy as it bends. One servo tips the frame between two stable shapes, swinging the tail back and forth.",
     result: "Up to 10 Hz", finding: "The prototype reached about ten tail-beat cycles per second.",
     steps: [["Design", "Model how the frame’s material and shape affect the torque needed to snap it through."], ["Build", "Prestress the carbon-fiber frame and attach the tail fin and a waterproof servo."], ["Test", "Compare the prototype’s fastest tail beat with the frequency predicted by the model."]],
-    caption: "The assembled CarbonFish measures 270 mm from nose to tail.",
+    caption: "Side, front and exploded views of CarbonFish show its frame, electronics and tail fin.",
   },
   "soft-gripper": {
     question: "How do soft fingers pinch a flat piece of fabric?",
