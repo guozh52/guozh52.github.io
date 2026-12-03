@@ -88,11 +88,22 @@ function keepPlaying(player) {
   }
 }
 
+let firstClipReady = false;
+function releaseOtherVideos() {
+  if (firstClipReady) return;
+  firstClipReady = true;
+  document.dispatchEvent(new Event("study-videos-ready"));
+}
+currentFilm.addEventListener("canplaythrough", releaseOtherVideos, {once: true});
+currentFilm.addEventListener("error", releaseOtherVideos, {once: true});
+
 function advanceCover() {
+  // Some browsers buffer in short ranges and never signal canplaythrough.
+  if (currentFilm.duration - currentFilm.currentTime <= 2) releaseOtherVideos();
   // Use the incoming playback clock so a stalled or paused decoder also pauses the fade.
   if (currentFilm.readyState >= 2 && currentFilm.currentTime > 0) {
     currentFilm.style.opacity = Math.min(1, currentFilm.currentTime / fadeSeconds);
-    if (!nextFilm.hasAttribute("src")) {
+    if (firstClipReady && !nextFilm.hasAttribute("src")) {
       loadClip(nextFilm, (clipIndex + 1) % coverPlaylist.length);
     }
   }
@@ -132,6 +143,7 @@ function updateCoverPlayback() {
 
 new IntersectionObserver(([entry]) => {
   heroVisible = entry.isIntersecting;
+  if (!heroVisible) releaseOtherVideos();
   updateCoverPlayback();
 }).observe(coverHero);
 reducedMotion.addEventListener("change", updateCoverPlayback);

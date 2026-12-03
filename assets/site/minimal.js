@@ -84,7 +84,7 @@ function studyRow(work) {
     ? publicationTitleLink(work)
     : `<button type="button" class="plain-title" data-project="${work.id}">${work.title}</button>`;
   const media = work.previewVideo || (work.paper && work.video)
-    ? `<video class="study-loop" src="${asset(work, work.previewVideo || "preview-loop.mp4")}" poster="${asset(work, "thumbnail-324.webp")}" width="576" height="324" muted loop playsinline ${reducedMotion.matches ? 'preload="none"' : 'preload="auto" autoplay'} aria-hidden="true"></video>`
+    ? `<video class="study-loop" data-src="${asset(work, work.previewVideo || "preview-loop.mp4")}" poster="${asset(work, "thumbnail-324.webp")}" width="576" height="324" muted loop playsinline preload="none" aria-hidden="true"></video>`
     : `<img src="${asset(work, "thumbnail-324.webp")}" alt="" loading="lazy">`;
   return `<article class="plain-row study-row" id="project-${work.id}" data-study="${work.id}" aria-labelledby="study-title-${work.id}">
     <div class="plain-entry"><div class="plain-meta">${label(work.venue || work.field)}</div>
@@ -168,11 +168,19 @@ function mirrorStudyVideo(video, canvas) {
 
 function setupStudyPlayback() {
   const videos = [...main.querySelectorAll(".study-loop")];
+  let ready = !document.querySelector(".cover-hero");
+  document.addEventListener("study-videos-ready", () => {
+    ready = true;
+    synchronize();
+  }, {once: true});
   function synchronize() {
-    const shouldPlay = !reducedMotion.matches && !document.hidden && !dialog.open;
+    const shouldPlay = ready && !reducedMotion.matches && !document.hidden && !dialog.open;
     for (const video of videos) {
       if (!shouldPlay) video.pause();
-      else if (video.paused) video.play().catch(() => {});
+      else {
+        if (!video.hasAttribute("src")) video.src = video.dataset.src;
+        if (video.paused) video.play().catch(() => {});
+      }
     }
   }
   main.addEventListener("click", synchronize, {once: true});
