@@ -48,7 +48,7 @@ const coverPlaylist = [
 ];
 const fadeSeconds = 0.5;
 let [currentFilm, nextFilm] = coverHero.querySelectorAll(".cover-film");
-let clipIndex = 0;
+let clipIndex = Math.floor(Math.random() * coverPlaylist.length);
 let heroVisible = false;
 let transitioning = false;
 let animationFrame = 0;
@@ -59,8 +59,33 @@ function loadClip(player, index) {
   player.src = "assets/homepage/" + coverPlaylist[index];
 }
 
-function playFilm(player) {
-  player.play().catch(() => {});
+// Watch the player expected to be moving, including the incoming one during a fade.
+let watchedFilm;
+let lastTime;
+let lastProgress;
+let retryDelay;
+let lastPlayAttempt;
+
+function keepPlaying(player) {
+  const now = performance.now();
+  if (watchedFilm !== player || lastTime !== player.currentTime) {
+    watchedFilm = player;
+    lastTime = player.currentTime;
+    lastProgress = now;
+    retryDelay = 12000;
+    lastPlayAttempt = -Infinity;
+  }
+  if (now - lastProgress >= retryDelay) {
+    player.load();
+    lastTime = player.currentTime;
+    lastProgress = now;
+    retryDelay = Math.min(retryDelay * 2, 60000);
+    lastPlayAttempt = -Infinity;
+  }
+  if (player.paused && now - lastPlayAttempt >= 1500) {
+    lastPlayAttempt = now;
+    player.play().catch(() => {}); // A later tick retries interrupted play requests.
+  }
 }
 
 function advanceCover() {
@@ -71,11 +96,11 @@ function advanceCover() {
       loadClip(nextFilm, (clipIndex + 1) % coverPlaylist.length);
     }
   }
-  if (!transitioning && nextFilm.readyState >= 2 &&
-      currentFilm.duration - currentFilm.currentTime <= fadeSeconds) {
+  if (!transitioning && nextFilm.hasAttribute("src") &&
+      (currentFilm.ended || currentFilm.duration - currentFilm.currentTime <= fadeSeconds)) {
     transitioning = true;
-    playFilm(nextFilm);
   }
+  keepPlaying(transitioning ? nextFilm : currentFilm);
   if (transitioning && nextFilm.readyState >= 2 && nextFilm.currentTime > 0) {
     const opacity = Math.min(1, nextFilm.currentTime / fadeSeconds);
     nextFilm.style.opacity = opacity;
@@ -95,14 +120,13 @@ function advanceCover() {
 
 function updateCoverPlayback() {
   cancelAnimationFrame(animationFrame);
+  watchedFilm = null;
   if (!heroVisible || document.hidden || reducedMotion.matches || dialog.open) {
     currentFilm.pause();
     nextFilm.pause();
     return;
   }
   if (!currentFilm.hasAttribute("src")) loadClip(currentFilm, clipIndex);
-  if (!currentFilm.ended) playFilm(currentFilm);
-  if (transitioning) playFilm(nextFilm);
   animationFrame = requestAnimationFrame(advanceCover);
 }
 

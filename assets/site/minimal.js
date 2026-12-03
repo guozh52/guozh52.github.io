@@ -84,8 +84,8 @@ function studyRow(work) {
     ? publicationTitleLink(work)
     : `<button type="button" class="plain-title" data-project="${work.id}">${work.title}</button>`;
   const media = work.paper && work.video
-    ? `<video class="study-loop" src="${asset(work, work.previewVideo || "preview-loop.mp4")}" poster="${asset(work, work.cover)}" width="576" height="324" muted loop playsinline ${reducedMotion.matches ? 'preload="none"' : 'preload="auto" autoplay'} aria-hidden="true"></video>`
-    : `<img src="${asset(work, work.cover)}" alt="" loading="lazy">`;
+    ? `<video class="study-loop" src="${asset(work, work.previewVideo || "preview-loop.mp4")}" poster="${asset(work, "thumbnail-324.webp")}" width="576" height="324" muted loop playsinline ${reducedMotion.matches ? 'preload="none"' : 'preload="auto" autoplay'} aria-hidden="true"></video>`
+    : `<img src="${asset(work, "thumbnail-324.webp")}" alt="" loading="lazy">`;
   return `<article class="plain-row study-row" data-study="${work.id}" aria-labelledby="study-title-${work.id}">
     <div class="plain-entry"><div class="plain-meta">${label(work.venue || work.field)}</div>
       <h3 id="study-title-${work.id}">${title}</h3>

@@ -60,7 +60,7 @@ const publications = [
     website: "https://jxu.ai/geotact/",
     field: "Tactile manipulation",
     cover: "yinsen-preview.webp",
-    previewVideo: "yinsen-preview.mp4",
+    previewVideo: "yinsen-preview-324.mp4",
     video: "retrieval.mp4",
     alt: "A tactile robotic gripper retrieving a buried can from a bin of granular material",
     text: "A robot uses tactile feedback to locate and grasp objects hidden from view. In this trial, its gripper reaches into the granular material and retrieves a can.",
