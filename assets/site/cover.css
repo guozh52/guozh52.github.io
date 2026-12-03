@@ -52,3 +52,7 @@
 }
 .language-switch:is(:hover, :focus-visible) { color: white; text-decoration: underline; }
 :lang(zh-CN) .cover-content .bio-copy { line-height: 1.75; hyphens: none; }
+
+.owner-footer { justify-content: flex-end; font-size: .8rem; color: var(--muted); }
+html:lang(en) .owner-footer [lang="zh-CN"],
+html:lang(zh) .owner-footer [lang="en"] { display: none; }
