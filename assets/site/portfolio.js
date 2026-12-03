@@ -101,16 +101,9 @@ const publications = [
 
 const projects = [
   {
-    id: "tensegrity",
-    folder: "tensegrity-manipulator",
-    title: "Tensegrity manipulator",
-    field: "Mechanism design",
-    cover: "prototype.webp",
-    alt: "The linked segments of a black tensegrity arm on the lab floor",
-    text: "A manipulator built from connected tensegrity modules. I modeled how the arm changes shape and compared its simulated poses with a physical prototype.",
-  },
-  {
     id: "biped",
+    previewVideo: "preview-loop.mp4?v=full1",
+    youtubeCover: "iBdpkqMVoMM",
     folder: "bipedal-robot",
     title: "Learning to walk",
     field: "Bipedal locomotion",
@@ -120,7 +113,20 @@ const projects = [
     text: "I built a two-legged robot and used MuJoCo to explore walking gaits before transferring them to hardware. The image shows the biped in its simulation environment.",
   },
   {
+    id: "tensegrity",
+    previewVideo: "preview-loop.mp4?v=full1",
+    youtubeCover: "zSrODWMxdmY",
+    folder: "tensegrity-manipulator",
+    title: "Tensegrity manipulator",
+    field: "Mechanism design",
+    cover: "prototype.webp",
+    alt: "The linked segments of a black tensegrity arm on the lab floor",
+    text: "A manipulator built from connected tensegrity modules. I modeled how the arm changes shape and compared its simulated poses with a physical prototype.",
+  },
+  {
     id: "evolution",
+    previewVideo: "preview-loop.mp4?v=full1",
+    youtubeCover: "wF2BOno37r0",
     folder: "evolutionary-robotics",
     title: "Evolving soft robots",
     field: "Artificial life",
@@ -135,6 +141,7 @@ const projects = [
     title: "Solar-powered aircraft",
     field: "Flight hardware",
     cover: "aircraft-on-ground.webp",
+    previewVideo: "preview-loop.mp4?v=full1",
     alt: "A long blue solar-panel wing mounted on a lightweight aircraft",
     text: "Our team designed, built, and flew this solar-powered aircraft. Solar cells span its long, lightweight wing.",
   },

@@ -83,12 +83,13 @@ function studyRow(work) {
   const title = work.paper
     ? publicationTitleLink(work)
     : `<button type="button" class="plain-title" data-project="${work.id}">${work.title}</button>`;
-  const media = work.paper && work.video
+  const media = work.previewVideo || (work.paper && work.video)
     ? `<video class="study-loop" src="${asset(work, work.previewVideo || "preview-loop.mp4")}" poster="${asset(work, "thumbnail-324.webp")}" width="576" height="324" muted loop playsinline ${reducedMotion.matches ? 'preload="none"' : 'preload="auto" autoplay'} aria-hidden="true"></video>`
     : `<img src="${asset(work, "thumbnail-324.webp")}" alt="" loading="lazy">`;
-  return `<article class="plain-row study-row" data-study="${work.id}" aria-labelledby="study-title-${work.id}">
+  return `<article class="plain-row study-row" id="project-${work.id}" data-study="${work.id}" aria-labelledby="study-title-${work.id}">
     <div class="plain-entry"><div class="plain-meta">${label(work.venue || work.field)}</div>
       <h3 id="study-title-${work.id}">${title}</h3>
+      ${work.youtubeCover ? `<a class="youtube-source" href="https://www.youtube.com/watch?v=${work.youtubeCover}" target="_blank" rel="noopener">YouTube ↗</a>` : ""}
       ${work.paper ? `<p class="study-authors">${byline(work)}</p>${studyPaperLinks(work)}` : ""}</div>
     <button class="study-thumb" type="button" data-peek aria-controls="work-preview" aria-expanded="false" aria-label="${label("Preview")} ${work.title}">${media}</button>
   </article>`;

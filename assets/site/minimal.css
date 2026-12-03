@@ -123,3 +123,5 @@
 }
 
 [data-study="carbonfish"] .study-thumb img { object-fit: contain; background: white; }
+
+.youtube-source { font-size: .8rem; color: var(--muted); }
