@@ -51,7 +51,6 @@
   background: var(--accent-wash);
 }
 .study-thumb :is(img, video) { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.study-page .projects-section .study-row { grid-template-columns: minmax(0, 1fr) clamp(6.75rem, 10vw, 9.25rem); }
 .study-sticky { position: sticky; top: 1.25rem; }
 .study-tabs { display: flex; align-items: baseline; gap: 1.25rem; margin: .56rem 0 .78rem; border-bottom: 1px solid var(--rule); }
 .study-tabs button {
@@ -118,7 +117,6 @@
   .study-page .plain-list, .study-page .project-list { padding-left: .62rem; margin-left: .1rem; }
   .study-page .study-row { grid-template-columns: minmax(0, 1fr) clamp(5.8725rem, 27.54vw, 9.315rem); column-gap: .65rem; padding: .65rem 0 .65rem .2rem; }
   .study-page .study-row::before { left: -.8rem; width: .3rem; height: .3rem; }
-  .study-page .projects-section .study-row { grid-template-columns: minmax(0, 1fr) 6.25rem; }
   .study-authors, .study-page .paper-links { font-size: .8rem; line-height: 1.48; }
   .study-panel { padding: 0 .42rem .25rem; }
   .study-actions { margin-top: .8rem; }

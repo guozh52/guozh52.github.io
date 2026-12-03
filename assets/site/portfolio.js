@@ -213,24 +213,6 @@ const education = [
   {school: "Sun Yat-sen University", degree: "B.Eng. in Theoretical and Applied Mechanics", start: "2018", end: "2022", logo: "sun-yat-sen.png", url: "https://www.sysu.edu.cn/sysuen/"},
 ];
 
-const palettes = {
-  paper: "Paper", graphite: "Graphite", slate: "Slate Blue", sage: "Sage",
-  petrol: "Petrol", clay: "Clay", plum: "Plum", original: "Original",
-};
-const paletteName = name => chinese && name === "Paper" ? "纸白" : label(name);
-const paletteKey = `portfolio.palette.${layout}`;
-function initialPreference(parameter, storageKey, options, fallback) {
-  const requested = new URL(location.href).searchParams.get(parameter);
-  if (Object.hasOwn(options, requested)) return requested;
-  try {
-    const saved = localStorage.getItem(storageKey);
-    if (Object.hasOwn(options, saved)) return saved;
-  } catch {
-    // The controls also work when local storage is unavailable.
-  }
-  return fallback;
-}
-
 function updateViewUrl(parameter, value, fallback) {
   if (location.protocol !== "https:" && location.protocol !== "http:") return;
   const url = new URL(location.href);
@@ -243,50 +225,6 @@ function updateViewUrl(parameter, value, fallback) {
     // Some embedded previews restrict changes to the address bar.
   }
 }
-
-const activePalette = initialPreference("palette", paletteKey, palettes, "paper");
-document.documentElement.dataset.tone = activePalette;
-updateViewUrl("palette", activePalette, "paper");
-
-document.getElementById("site-footer").innerHTML = `
-  <div class="footer-inner">
-    <details class="palette-picker">
-      <summary aria-label="${label("Palette for Cover")}, ${paletteName(palettes[activePalette])}"><span class="palette-dot" aria-hidden="true"></span>${label("Palette")}</summary>
-      <fieldset class="palette-menu"><legend class="visually-hidden">${label("Color palette for Cover")}</legend>
-        ${Object.entries(palettes).map(([tone, name]) => `<label class="palette-option">
-          <input type="radio" name="palette" value="${tone}" ${tone === activePalette ? "checked" : ""}>
-          <span class="palette-swatch" data-tone="${tone}" aria-hidden="true"></span><span>${paletteName(name)}</span>
-          <span class="palette-check" aria-hidden="true"></span></label>`).join("")}
-      </fieldset>
-    </details>
-  </div>`;
-
-const palettePicker = document.querySelector(".palette-picker");
-const paletteToggle = palettePicker.querySelector("summary");
-palettePicker.addEventListener("change", event => {
-  const tone = event.target.value;
-  if (!Object.hasOwn(palettes, tone)) return;
-  document.documentElement.dataset.tone = tone;
-  paletteToggle.setAttribute("aria-label", `${label("Palette for Cover")}, ${paletteName(palettes[tone])}`);
-  try {
-    localStorage.setItem(paletteKey, tone);
-  } catch {
-    // The live selection still applies for this visit.
-  }
-  updateViewUrl("palette", tone, "paper");
-});
-document.addEventListener("click", event => {
-  if (palettePicker.open && !palettePicker.contains(event.target)) palettePicker.open = false;
-});
-palettePicker.addEventListener("keydown", event => {
-  if (event.key === "Escape" && palettePicker.open) {
-    palettePicker.open = false;
-    paletteToggle.focus();
-  }
-});
-palettePicker.addEventListener("focusout", event => {
-  if (event.relatedTarget && !palettePicker.contains(event.relatedTarget)) palettePicker.open = false;
-});
 
 function thumbnail(project) {
   return `<span class="thumb"><img src="${asset(project, project.cover)}" alt="">
