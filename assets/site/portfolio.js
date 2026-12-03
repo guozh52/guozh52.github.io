@@ -194,6 +194,7 @@ function paperAcceptance({paperTitle, paper, venue}) {
 
 const recentNews = [
   {date: "2026-09-27", label: "Sep 2026", text: arxivRelease(projectById.get("dexterous-robots"))},
+  {date: "2026-08", label: "Aug 2026", text: chinese ? "我顺利通过了博士资格考试。" : "I successfully passed my qualifying exam."},
   {date: "2026-04", label: "Apr 2026", text: paperAcceptance({
     paperTitle: "ECo-MoE", paper: "https://proceedings.mlr.press/v306/wang26dk.html", venue: "ICML 2026",
   })},

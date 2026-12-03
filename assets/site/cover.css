@@ -5,7 +5,7 @@
   background: var(--paper); color: #fffdf4;
 }
 .cover-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0; }
-.cover-hero.is-playing .cover-film { opacity: 1; }
+.cover-film.is-current { z-index: -3; }
 .cover-hero::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(to right, rgba(12,17,16,.95) 12%, rgba(12,17,16,.05) 100%);
@@ -35,7 +35,6 @@
 .cover-scroll span { font: 1.25rem/1 var(--sans); }
 @media (prefers-reduced-motion: no-preference) {
   html[data-style="cover"] { scroll-behavior: smooth; }
-  .cover-film { transition: opacity 1s ease-in-out; }
   .cover-scroll span { animation: cover-nudge 1.8s ease-in-out 3; }
   @keyframes cover-nudge { 50% { transform: translateY(4px); } }
 }

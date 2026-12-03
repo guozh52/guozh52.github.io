@@ -1,6 +1,7 @@
 const chinese = new URL(location.href).searchParams.get("lang") === "zh";
 document.documentElement.lang = chinese ? "zh-CN" : "en";
 const labelsZh = {
+  "CV (PDF)": "个人简历（英文 PDF）",
   Publications: "研究论文", "Recent News": "近期动态", Education: "教育经历", Projects: "其他项目",
   "Project page": "项目主页", Paper: "论文", Video: "视频", "Demo video": "演示视频",
   "Under review": "under review",
