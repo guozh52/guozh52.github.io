@@ -100,8 +100,8 @@
   .study-page #publications { grid-area: 2 / 1; }
   .study-page .front-foot { grid-area: 3 / 1; }
   .study-page .news-section { grid-area: 4 / 1; }
-  .study-page .education-section { grid-area: 5 / 1; }
-  .study-page .projects-section { grid-area: 6 / 1; }
+  .study-page .projects-section { grid-area: 5 / 1; }
+  .study-page .education-section { grid-area: 6 / 1; }
   .study-rail { grid-area: 2 / 2 / 7 / 3; min-width: 0; }
   .study-sticky { max-height: calc(100dvh - 2.5rem); overflow-y: auto; scrollbar-width: thin; }
 }

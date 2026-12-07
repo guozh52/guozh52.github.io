@@ -313,7 +313,7 @@ function mediaButton(work) {
   return `<button type="button" class="media-button" data-project="${work.id}" aria-label="View ${work.title} ${work.video ? "video" : "image"}">${thumbnail(work)}</button>`;
 }
 
-const lowerLinks = '<a href="#news">Recent News</a><a href="#education">Education</a><a href="#projects">Projects</a>';
+const lowerLinks = '<a href="#news">Recent News</a><a href="#projects">Projects</a><a href="#education">Education</a>';
 const lowerNav = `<nav class="lower-nav" aria-label="More sections">${lowerLinks}</nav>`;
 
 function lowerSections(rowRenderer = projectCard) {
@@ -321,6 +321,9 @@ function lowerSections(rowRenderer = projectCard) {
     ${heading("Recent News")}<ol class="news-list">
       ${recentNews.map(item => `<li><time datetime="${item.date}">${chinese ? item.date.slice(0, 4) + "年" + (item.date.length > 4 ? Number(item.date.slice(5, 7)) + "月" : "") : item.label}</time><p>${item.text}</p></li>`).join("")}
     </ol></section>
+    <section class="projects-section" id="projects" tabindex="-1" aria-labelledby="projects-heading">
+    ${heading("Projects")}<div class="project-list">${projects.map(work => rowRenderer(work)).join("")}</div>
+  </section>
     <section class="education-section" id="education" tabindex="-1" aria-labelledby="education-heading">
       ${heading("Education")}<ul class="education-list">
         ${education.map(({school, degree, start, end, logo, url}) => `<li>
@@ -328,10 +331,7 @@ function lowerSections(rowRenderer = projectCard) {
           <div><h3><a href="${url}">${school}</a></h3><p>${label(degree)}</p></div>
           <span class="education-years"><time datetime="${start}">${start}</time>–${end ? `<time datetime="${end}">${end}</time>` : label("Present")}</span>
         </li>`).join("")}
-      </ul></section>
-    <section class="projects-section" id="projects" tabindex="-1" aria-labelledby="projects-heading">
-    ${heading("Projects")}<div class="project-list">${projects.map(work => rowRenderer(work)).join("")}</div>
-  </section>`;
+      </ul></section>`;
 }
 
 function renderIndex() {
