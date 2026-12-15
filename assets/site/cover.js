@@ -12,7 +12,7 @@ const coverSocials = [
     '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m4 7 8 6 8-6"/>'],
   ["GitHub", github,
     '<path fill="currentColor" stroke="none" d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54l-.02-2.1c-3.13.68-3.8-1.33-3.8-1.33-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.4-1.22.72-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.64 0c2.15-1.45 3.09-1.15 3.09-1.15.62 1.55.24 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.32-2.63 5.27-5.15 5.55.41.35.77 1.03.77 2.08l-.01 3.1c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/>'],
-  ["CV (PDF)", "assets/CV/Zihan-Guo-CV.pdf",
+  ["CV (PDF)", chinese ? "assets/CV/Zihan-Guo-CV-ZH-v12.pdf" : "assets/CV/Zihan-Guo-CV.pdf",
     '<text x="12" y="17" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="currentColor" stroke="none">CV</text>'],
 ];
 const languageUrl = new URL(location.href);
