@@ -32,7 +32,8 @@
 }
 .study-authors a { white-space: nowrap; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 34%, transparent); }
 .study-authors a:hover, .study-authors a:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
-.study-authors strong { font-weight: 690; color: var(--ink); }
+.study-authors strong,
+:where(#publications) .paper-links a:where(:not([href*="youtube.com"])) { font-weight: 690; color: var(--ink); }
 .study-page .paper-links {
   display: flex;
   margin-top: .15rem;
