@@ -56,3 +56,8 @@
 .owner-footer { justify-content: flex-end; font-size: .8rem; color: var(--muted); }
 html:lang(en) .owner-footer [lang="zh-CN"],
 html:lang(zh) .owner-footer [lang="en"] { display: none; }
+
+#analytics-settings { max-width: 36rem; }
+#analytics-settings summary { cursor: pointer; text-align: right; }
+#analytics-settings p { margin: .65rem 0; line-height: 1.6; }
+#analytics-settings button { font: inherit; cursor: pointer; color: inherit; text-decoration: underline; }

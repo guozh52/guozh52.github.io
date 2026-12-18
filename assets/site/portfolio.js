@@ -6,8 +6,7 @@ const publications = [
     paperTitle: "Evolving Dexterous Robots from Scratch",
     authors: ["Zihan Guo", "Shuzhe Zhang", "Muhan Li", "Peiyang Li", "Sam Kriegman"],
     coFirstAuthors: ["Zihan Guo", "Shuzhe Zhang", "Muhan Li"],
-    venue: "Under review",
-    detailVenue: "ICLR 2027 submission",
+    venue: "ICLR 2027",
     paper: "https://arxiv.org/abs/2609.33101",
     website: "https://evodexbots.github.io/",
     field: "Robot design",
@@ -194,12 +193,13 @@ function arxivRelease({paperTitle, paper}) {
   return `We released <a href="${paper}">${paperTitle}</a> on arXiv.`;
 }
 
-function paperAcceptance({paperTitle, paper, venue}) {
-  if (chinese) return `<a href="${paper}">${paperTitle}</a> 被 ${venue} 接收。`;
-  return `<a href="${paper}">${paperTitle}</a> was accepted to ${venue}.`;
+function paperAcceptance({paperTitle, paper, website = paper, venue}) {
+  if (chinese) return `<a href="${website}">${paperTitle}</a> 被 ${venue} 接收。`;
+  return `<a href="${website}">${paperTitle}</a> was accepted to ${venue}.`;
 }
 
 const recentNews = [
+  {date: "2026-12", label: "Dec 2026", text: paperAcceptance(projectById.get("dexterous-robots"))},
   {date: "2026-09-27", label: "Sep 2026", text: arxivRelease(projectById.get("dexterous-robots"))},
   {date: "2026-08", label: "Aug 2026", text: chinese ? "我顺利通过了博士资格考试。" : "I successfully passed my qualifying exam."},
   {date: "2026-04", label: "Apr 2026", text: paperAcceptance({

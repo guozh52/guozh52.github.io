@@ -1,11 +1,11 @@
 const chinese = new URL(location.href).searchParams.get("lang") === "zh";
 document.documentElement.lang = chinese ? "zh-CN" : "en";
 const labelsZh = {
-  "CV (PDF)": "个人简历（英文 PDF）",
+  "CV (PDF)": "个人简历（中文 PDF）",
   Publications: "研究论文", "Recent News": "近期动态", Education: "教育经历", Projects: "其他项目",
   "Project page": "项目主页", Paper: "论文", Video: "视频", "Demo video": "演示视频",
   "Under review": "under review",
-  "ICLR 2027 submission": "已投稿至 ICLR 2027", "ICRA submission · 2026 preprint": "已投稿至 ICRA · 2026 年预印本",
+  "ICRA submission · 2026 preprint": "已投稿至 ICRA · 2026 年预印本",
   Present: "至今", "PhD in Mechanical Engineering": "机械工程博士在读",
   "M.S. in Mechanical Engineering (Robotics and Control)": "机械工程理学硕士（机器人与控制方向）",
   "B.Eng. in Theoretical and Applied Mechanics": "理论与应用力学工学学士",
