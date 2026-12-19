@@ -10,10 +10,9 @@
   const text = (en, zh) => document.documentElement.lang.startsWith("zh") ? zh : en;
 
   function showSettings() {
-    if (settings && location.hash === "#analytics-settings") {
-      settings.open = true;
-      settings.scrollIntoView({block: "nearest"});
-    }
+    if (!settings) return;
+    settings.hidden = location.hash !== "#analytics-settings";
+    if (!settings.hidden) settings.scrollIntoView({block: "nearest"});
   }
   showSettings();
   window.addEventListener("hashchange", showSettings);
