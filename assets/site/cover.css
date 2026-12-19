@@ -53,11 +53,13 @@
 .language-switch:is(:hover, :focus-visible) { color: white; text-decoration: underline; }
 :lang(zh-CN) .cover-content .bio-copy { line-height: 1.75; hyphens: none; }
 
-.owner-footer { justify-content: flex-end; font-size: .8rem; color: var(--muted); }
+.owner-footer { flex-wrap: nowrap; align-items: flex-start; font-size: .8rem; line-height: 1.6; color: var(--muted); }
+.owner-footer > a { white-space: nowrap; }
 html:lang(en) .owner-footer [lang="zh-CN"],
 html:lang(zh) .owner-footer [lang="en"] { display: none; }
 
-#analytics-settings { max-width: 36rem; }
-#analytics-settings summary { cursor: pointer; text-align: right; }
-#analytics-settings p { margin: .65rem 0; line-height: 1.6; }
-#analytics-settings button { font: inherit; cursor: pointer; color: inherit; text-decoration: underline; }
+#analytics-settings { flex: 1; min-width: 0; text-align: right; }
+#analytics-settings summary { width: fit-content; margin-inline-start: auto; cursor: pointer; }
+#analytics-settings p { margin: .45rem 0 .2rem; font-family: var(--sans); }
+#analytics-toggle { text-decoration: underline; text-underline-offset: .22em; }
+#analytics-state { display: block; }
