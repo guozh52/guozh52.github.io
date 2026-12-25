@@ -6,7 +6,8 @@ const studyNotes = {
     answer: "We evolve the shape of the hand alongside its control policy. The resulting manipulators can look quite different even when they learn the same task.",
     result: "15 unseen objects", finding: "A two-appendage design rotated all 15 and kept 11 spinning for a full 30 seconds.",
     steps: [["Represent", "Encode a hand’s shape and joints in a space of possible designs."], ["Evolve", "Search that space and train a control policy for each candidate."], ["Build", "Print the selected hands and test them on real objects."]],
-    caption: "Two opposing appendages keep a cube turning by repeatedly releasing and re-establishing contact.",
+    closeupVideos: ["rotation-2-720p.mp4", "rotation-4-720p.mp4", "pick-720p.mp4"],
+    caption: "Two- and four-finger hands rotate everyday objects, followed by a hand designed for grasping.",
   },
   "sim-to-real": {
     question: "How do you print a robot that evolved in simulation?",
@@ -111,12 +112,20 @@ function renderMinimalStudy() {
 function studyPanelContent(work) {
   const note = chinese ? {...studyNotes[work.id], ...worksZh[work.id]} : studyNotes[work.id];
   const file = note.detailImage || work.image || work.cover;
+  let motion = "";
+  if (note.closeupVideos) {
+    motion = note.closeupVideos.map(file =>
+      `<video data-src="${asset(work, file)}" muted playsinline preload="none" aria-hidden="true" hidden></video>`
+    ).join("");
+  } else if (work.video) {
+    motion = '<canvas width="576" height="324" aria-hidden="true" hidden></canvas>';
+  }
   return `<div class="study-panel-head">
     <div><p>${work.title}</p>${work.paper ? studyPaperLinks(work) : ""}</div>
     <button type="button" class="study-dismiss" aria-label="${label("Close preview")}" data-dismiss>${closeIcon}</button></div>
     <figure class="study-figure"><div class="study-close-frame">
       <img src="${asset(work, file)}" alt="">
-      ${work.video ? '<canvas width="576" height="324" aria-hidden="true" hidden></canvas>' : ""}
+      ${motion}
       </div><figcaption>${note.caption}</figcaption></figure>
     ${work.creditHtml ? `<p class="study-credit">${work.creditHtml}</p>` : ""}
     <div class="study-tabs" role="tablist" aria-label="${label("Preview details")}">
@@ -134,6 +143,51 @@ function studyPanelContent(work) {
     <div class="study-actions">
       ${work.demo ? `<a href="${work.demo}">${label("Demo video")}</a>` : ""}
       <button type="button" data-project="${work.id}">${label(work.video ? "Full video" : "Project details")}</button></div>`;
+}
+
+function playStudyCloseup(clips) {
+  let index = 0;
+  function load(video) {
+    if (video.hasAttribute("src")) return;
+    video.preload = "auto";
+    video.src = video.dataset.src;
+  }
+  function synchronize() {
+    const current = clips[index];
+    if (reducedMotion.matches || document.hidden || dialog.open) {
+      current.pause();
+      return;
+    }
+    load(current);
+    current.play().catch(() => {});
+  }
+  for (const clip of clips) {
+    clip.onplaying = () => {
+      if (clip !== clips[index]) return;
+      for (const video of clips) video.hidden = video !== clip;
+      load(clips[(index + 1) % clips.length]);
+    };
+    clip.onended = () => {
+      index = (index + 1) % clips.length;
+      synchronize();
+    };
+  }
+  const observer = new MutationObserver(synchronize);
+  observer.observe(dialog, {attributes: true, attributeFilter: ["open"]});
+  reducedMotion.addEventListener("change", synchronize);
+  document.addEventListener("visibilitychange", synchronize);
+  synchronize();
+  return () => {
+    observer.disconnect();
+    reducedMotion.removeEventListener("change", synchronize);
+    document.removeEventListener("visibilitychange", synchronize);
+    for (const clip of clips) {
+      clip.onplaying = clip.onended = null;
+      clip.pause();
+      clip.removeAttribute("src");
+      clip.load();
+    }
+  };
 }
 
 // The magnified view shares the thumbnail's decoded frames and playback position.
@@ -202,7 +256,7 @@ function setupStudyPreview() {
   let selected = null;
   let openedByClick = false;
   let ignoreFocus = false;
-  let stopMirroring;
+  let stopPreviewVideo;
   let hoverTimer;
   let gapTimer;
 
@@ -230,8 +284,8 @@ function setupStudyPreview() {
     cancelPendingHover();
     clearTimeout(gapTimer);
     if (selected === row) return;
-    stopMirroring?.();
-    stopMirroring = null;
+    stopPreviewVideo?.();
+    stopPreviewVideo = null;
     if (selected) {
       markRow(selected, false);
       openedByClick = false;
@@ -245,8 +299,10 @@ function setupStudyPreview() {
     selectSection(section);
     panel.hidden = false;
     if (wide.matches) sticky.scrollTop = 0;
+    const clips = panel.querySelectorAll(".study-close-frame video");
+    if (clips.length) stopPreviewVideo = playStudyCloseup(clips);
     const canvas = panel.querySelector("canvas");
-    if (canvas) stopMirroring = mirrorStudyVideo(row.querySelector("video"), canvas);
+    if (canvas) stopPreviewVideo = mirrorStudyVideo(row.querySelector("video"), canvas);
   }
   function dismiss(restoreFocus = false) {
     cancelPendingHover();
@@ -257,8 +313,8 @@ function setupStudyPreview() {
       selected.querySelector("[data-peek]").focus({preventScroll: true});
       ignoreFocus = false;
     }
-    stopMirroring?.();
-    stopMirroring = null;
+    stopPreviewVideo?.();
+    stopPreviewVideo = null;
     markRow(selected, false);
     selected = null;
     openedByClick = false;
