@@ -14,6 +14,7 @@ const studyNotes = {
     answer: "A virtual body specifies a shape. Our pipeline works out where the motors, electronics and wiring fit, then generates parts a builder can print and assemble.",
     result: "About 67%", finding: "Of 1,000 sampled designs, about two-thirds passed every fabrication stage.",
     steps: [["Separate", "Divide the voxel body into rigid bones and soft skin."], ["Fit", "Place actuators, reserve space for electronics and route their wires."], ["Transfer", "Print and assemble the robot, then run the walking policy trained in simulation."]],
+    closeupVideos: ["closeup-triped.mp4"],
     caption: "The printed three-legged robot walks on the lab floor using its simulation-trained controller.",
   },
   "eco-moe": {
@@ -21,6 +22,7 @@ const studyNotes = {
     answer: "A robot’s body determines which control experts it draws on. Related designs can share locomotion skills as their shapes evolve.",
     result: "3 locomotion tasks", finding: "The experiments cover flat ground, upright movement and terrain with potholes.",
     steps: [["Sample", "Draw body designs from an evolving distribution."], ["Route", "Use each body’s design coordinates to mix the control experts."], ["Evaluate", "Test locomotion and use the outcomes to guide the next generation."]],
+    closeupVideos: ["upright-final-generation.mp4"],
     caption: "A robot from the final generation walks in simulation during the upright locomotion task.",
   },
   geotact: {
@@ -28,6 +30,7 @@ const studyNotes = {
     answer: "The gripper feels its way through loose material. Small pushes help it locate the hidden object and bring it into a position it can grasp.",
     result: "28 unseen objects", finding: "The team demonstrated retrieval on 35 distinct objects, including the seven used in training.",
     steps: [["Sense", "Measure where the fingers make contact and how much force they feel."], ["Learn", "Train a retrieval policy in simulation with noisy tactile readings."], ["Retrieve", "Transfer the policy to a physical gripper and test it on buried objects."]],
+    closeupVideos: ["yinsen-preview.mp4", "closeup-retrieval.mp4"],
     caption: "The fingers reach into the granular material and lift a buried can into view.",
   },
   carbonfish: {
@@ -42,19 +45,20 @@ const studyNotes = {
     answer: "A prestressed skeleton stores elastic energy. As the fingers snap closed, the fabric buckles into a fold that the gripper can lift.",
     result: "46 ms", finding: "The fingers close from an opening 86 mm wide.",
     steps: [["Prestress", "Load a flexible skeleton with elastic energy."], ["Snap", "Trigger the instability to bring the fingertips together quickly."], ["Pinch", "Catch the fold formed between the fingers and lift the fabric."]],
-    caption: "The orange fingertips close on a piece of velvet and lift the fabric from the table.",
+    closeupVideos: ["closeup-velvet.mp4", "closeup-actuation.mp4"],
+    caption: "The gripper lifts a piece of velvet. A second view shows how the fingers snap shut.",
   },
   tensegrity: {
     question: "How does a chain of tensegrity modules bend?",
     answer: "I modeled the linked modules, built an arm prototype and compared its poses with the simulation.",
     steps: [["Model", "Describe the links, joints and their allowed motion."], ["Assemble", "Build the connected modules into an arm."], ["Compare", "Place the simulated poses beside the physical prototype."]],
-    detailImage: "model-and-prototype-pose-1.webp", caption: "The simulated arm and physical prototype in a corresponding pose.",
+    detailImage: "model-and-prototype-pose-1.webp", caption: "The linked modules bend as the tensegrity arm changes pose.",
   },
   biped: {
     question: "What does a walking gait look like before it reaches hardware?",
     answer: "I used MuJoCo to explore the motion of a two-legged robot before transferring the gait to the built machine.",
     steps: [["Build", "Construct the two-legged robot."], ["Simulate", "Model the biped in MuJoCo and explore walking gaits."], ["Transfer", "Bring the simulated gait to the hardware."]],
-    caption: "The MuJoCo model shows the two legs against a checkerboard floor.",
+    caption: "The biped walks using a gait developed in MuJoCo.",
   },
   evolution: {
     question: "Which soft shapes evolve to move?",
@@ -66,7 +70,8 @@ const studyNotes = {
     question: "How do solar cells fit into a lightweight airframe?",
     answer: "Our team designed, built and flew a fixed-wing aircraft with solar panels distributed along its wing.",
     steps: [["Design", "Lay out the airframe and the solar-covered wing."], ["Build", "Assemble the fixed-wing aircraft."], ["Test", "Fly the completed aircraft."]],
-    caption: "Solar cells span the long wing of the assembled aircraft.",
+    closeupVideos: ["closeup-takeoff.mp4", "closeup-ground-test.mp4"],
+    caption: "The solar-powered aircraft takes off from a running track. A ground test shows the wing up close.",
   },
   trajectory: {
     question: "How does one flight path look from different viewpoints?",
@@ -112,14 +117,9 @@ function renderMinimalStudy() {
 function studyPanelContent(work) {
   const note = chinese ? {...studyNotes[work.id], ...worksZh[work.id]} : studyNotes[work.id];
   const file = note.detailImage || work.image || work.cover;
-  let motion = "";
-  if (note.closeupVideos) {
-    motion = note.closeupVideos.map(file =>
-      `<video data-src="${asset(work, file)}" muted playsinline preload="none" aria-hidden="true" hidden></video>`
-    ).join("");
-  } else if (work.video) {
-    motion = '<canvas width="576" height="324" aria-hidden="true" hidden></canvas>';
-  }
+  const motion = (note.closeupVideos || []).map(file =>
+    `<video data-src="${asset(work, file)}" muted playsinline preload="none" aria-hidden="true" hidden></video>`
+  ).join("");
   return `<div class="study-panel-head">
     <div><p>${work.title}</p>${work.paper ? studyPaperLinks(work) : ""}</div>
     <button type="button" class="study-dismiss" aria-label="${label("Close preview")}" data-dismiss>${closeIcon}</button></div>
@@ -145,32 +145,9 @@ function studyPanelContent(work) {
       <button type="button" data-project="${work.id}">${label(work.video ? "Full video" : "Project details")}</button></div>`;
 }
 
-function playStudyCloseup(clips) {
-  let index = 0;
-  function load(video) {
-    if (video.hasAttribute("src")) return;
-    video.preload = "auto";
-    video.src = video.dataset.src;
-  }
+function watchStudyMotion(update) {
   function synchronize() {
-    const current = clips[index];
-    if (reducedMotion.matches || document.hidden || dialog.open) {
-      current.pause();
-      return;
-    }
-    load(current);
-    current.play().catch(() => {});
-  }
-  for (const clip of clips) {
-    clip.onplaying = () => {
-      if (clip !== clips[index]) return;
-      for (const video of clips) video.hidden = video !== clip;
-      load(clips[(index + 1) % clips.length]);
-    };
-    clip.onended = () => {
-      index = (index + 1) % clips.length;
-      synchronize();
-    };
+    update(!reducedMotion.matches && !document.hidden && !dialog.open);
   }
   const observer = new MutationObserver(synchronize);
   observer.observe(dialog, {attributes: true, attributeFilter: ["open"]});
@@ -181,8 +158,52 @@ function playStudyCloseup(clips) {
     observer.disconnect();
     reducedMotion.removeEventListener("change", synchronize);
     document.removeEventListener("visibilitychange", synchronize);
+  };
+}
+
+function playStudyCloseup(clips) {
+  const queue = [...clips];
+  let active = false;
+  function load(video) {
+    if (video.hasAttribute("src")) return;
+    video.preload = "auto";
+    video.src = video.dataset.src;
+  }
+  function playCurrent() {
+    const current = queue[0];
+    if (!current) return;
+    if (!active) return current.pause();
+    load(current);
+    current.loop = queue.length === 1;
+    current.play().catch(() => {});
+  }
+  for (const clip of clips) {
+    clip.onplaying = () => {
+      if (clip !== queue[0] || !active) return;
+      for (const video of clips) video.hidden = video !== clip;
+      if (queue.length > 1) load(queue[1]);
+    };
+    clip.onended = () => {
+      if (clip !== queue[0]) return;
+      queue.push(queue.shift());
+      playCurrent();
+    };
+    clip.onerror = () => {
+      const index = queue.indexOf(clip);
+      if (index < 0) return;
+      queue.splice(index, 1);
+      clip.hidden = true;
+      if (index === 0) playCurrent();
+    };
+  }
+  const stopWatching = watchStudyMotion(enabled => {
+    active = enabled;
+    playCurrent();
+  });
+  return () => {
+    stopWatching();
     for (const clip of clips) {
-      clip.onplaying = clip.onended = null;
+      clip.onplaying = clip.onended = clip.onerror = null;
       clip.pause();
       clip.removeAttribute("src");
       clip.load();
@@ -190,33 +211,68 @@ function playStudyCloseup(clips) {
   };
 }
 
-// The magnified view shares the thumbnail's decoded frames and playback position.
-function mirrorStudyVideo(video, canvas) {
-  const context = canvas.getContext("2d");
-  if (!context) return () => {};
-  let frame = null;
-  const nativeFrames = typeof video.requestVideoFrameCallback === "function";
-  function cancel() {
-    if (frame === null) return;
-    if (nativeFrames) video.cancelVideoFrameCallback(frame);
-    else cancelAnimationFrame(frame);
-    frame = null;
+let studyYouTubeReady;
+function loadStudyYouTube() {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (!studyYouTubeReady) {
+    studyYouTubeReady = new Promise(resolve => {
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+      script.onerror = () => {
+        studyYouTubeReady = null;
+        script.remove();
+        resolve(null);
+      };
+      document.head.append(script);
+    });
   }
-  function paint() {
-    cancel();
-    if (video.readyState < 2 || document.hidden || dialog.open) return;
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
-    canvas.hidden = false;
-    if (!video.paused && !video.ended) {
-      frame = nativeFrames ? video.requestVideoFrameCallback(paint) : requestAnimationFrame(paint);
-    }
+  return studyYouTubeReady;
+}
+
+function playStudyYouTube(frame, work) {
+  let player;
+  let active = false;
+  function stop() {
+    active = false;
+    player?.destroy();
+    player = null;
   }
-  const events = ["loadeddata", "playing", "seeked", "pause"];
-  for (const event of events) video.addEventListener(event, paint);
-  paint();
+  const stopWatching = watchStudyMotion(async enabled => {
+    if (!enabled) return stop();
+    if (active) return;
+    active = true;
+    const api = await loadStudyYouTube();
+    if (!api || !active || player) return;
+    const id = work.youtubeCover;
+    const params = new URLSearchParams({
+      enablejsapi: 1, origin: location.origin, playsinline: 1, controls: 0, loop: 1, playlist: id, rel: 0
+    });
+    const iframe = document.createElement("iframe");
+    iframe.src = `https://www.youtube-nocookie.com/embed/${id}?${params}`;
+    iframe.title = work.title;
+    iframe.tabIndex = -1;
+    iframe.allow = "autoplay; encrypted-media";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.setAttribute("aria-hidden", "true");
+    frame.append(iframe);
+    // Keep the local image visible until the player confirms actual playback.
+    player = new api.Player(iframe, {events: {
+      onReady({target}) {
+        if (target !== player || !active) return;
+        target.mute();
+        target.playVideo();
+      },
+      onStateChange({data}) {
+        iframe.classList.toggle("playing", data === api.PlayerState.PLAYING);
+      },
+      onError() { iframe.classList.remove("playing"); },
+      onAutoplayBlocked() { iframe.classList.remove("playing"); }
+    }});
+  });
   return () => {
-    cancel();
-    for (const event of events) video.removeEventListener(event, paint);
+    stopWatching();
+    stop();
   };
 }
 
@@ -280,6 +336,12 @@ function setupStudyPreview() {
     row.classList.toggle("previewing", active);
     row.querySelector("[data-peek]").setAttribute("aria-expanded", String(active));
   }
+  function startPreviewVideo(work) {
+    const frame = panel.querySelector(".study-close-frame");
+    const clips = frame.querySelectorAll("video");
+    if (clips.length) stopPreviewVideo = playStudyCloseup(clips);
+    else if (work.youtubeCover && location.origin !== "null") stopPreviewVideo = playStudyYouTube(frame, work);
+  }
   function show(row) {
     cancelPendingHover();
     clearTimeout(gapTimer);
@@ -299,10 +361,7 @@ function setupStudyPreview() {
     selectSection(section);
     panel.hidden = false;
     if (wide.matches) sticky.scrollTop = 0;
-    const clips = panel.querySelectorAll(".study-close-frame video");
-    if (clips.length) stopPreviewVideo = playStudyCloseup(clips);
-    const canvas = panel.querySelector("canvas");
-    if (canvas) stopPreviewVideo = mirrorStudyVideo(row.querySelector("video"), canvas);
+    startPreviewVideo(work);
   }
   function dismiss(restoreFocus = false) {
     cancelPendingHover();
@@ -409,7 +468,11 @@ function setupStudyPreview() {
   wide.addEventListener("change", () => {
     cancelPendingHover();
     clearTimeout(gapTimer);
+    // Moving an iframe between the side panel and the inline row resets its document.
+    const work = selected && projectById.get(selected.dataset.study);
+    if (work?.youtubeCover) stopPreviewVideo?.();
     placePreview();
+    if (work?.youtubeCover) startPreviewVideo(work);
   });
   function leaveWindow() {
     if (wide.matches && !dialog.open) dismiss();

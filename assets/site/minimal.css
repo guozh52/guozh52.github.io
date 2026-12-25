@@ -84,7 +84,10 @@
 .study-steps p { margin: .15rem 0 0; font-size: .94rem; }
 .study-figure { margin: 0; }
 .study-close-frame { position: relative; aspect-ratio: 16 / 9; border-radius: var(--media-radius); overflow: hidden; background: var(--accent-wash); }
-.study-close-frame :is(img, canvas, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.study-close-frame :is(img, video, iframe) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.study-close-frame:has(iframe) { min-height: 200px; }
+.study-close-frame iframe { border: 0; opacity: 0; pointer-events: none; }
+.study-close-frame iframe.playing { opacity: 1; }
 .study-figure figcaption { margin-top: .55rem; font-size: .88rem; color: var(--muted); }
 .study-credit { margin-top: .4rem; font: .7rem/1.4 var(--sans); color: var(--muted); }
 .study-actions { display: flex; align-items: baseline; gap: .55rem 1rem; flex-wrap: wrap; margin-top: .85rem; }
