@@ -132,8 +132,9 @@
   function trackClick(event) {
     const link = event.target.closest("a[href]");
     if (link) {
-      const cv = link.origin === location.origin && /^\/assets\/CV\/Zihan-Guo-CV(-ZH)?(?:-v\d+)?\.pdf$/i.exec(link.pathname);
-      if (cv) send("cv", cv[1] ? "zh" : "en");
+      const cv = link.origin === location.origin &&
+        /^\/assets\/CV\/(?:Zihan-Guo-CV(-ZH)?(?:-v\d+)?|ziahnguocv-(en|zn))\.pdf$/i.exec(link.pathname);
+      if (cv) send("cv", cv[1] || cv[2]?.toLowerCase() === "zn" ? "zh" : "en");
       else if (links.has(link.href)) send(...links.get(link.href));
     } else if (event.type === "click") {
       const slug = event.target.closest("button[data-project]")?.dataset.project;
