@@ -7,6 +7,7 @@ const publications = [
     authors: ["Zihan Guo", "Shuzhe Zhang", "Muhan Li", "Peiyang Li", "Sam Kriegman"],
     coFirstAuthors: ["Zihan Guo", "Shuzhe Zhang", "Muhan Li"],
     venue: "ICLR 2027",
+    accepted: true,
     paper: "https://arxiv.org/abs/2609.33101",
     website: "https://evodexbots.github.io/",
     field: "Robot design",

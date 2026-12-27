@@ -93,7 +93,7 @@ function studyRow(work) {
     ? `<video class="study-loop" data-src="${asset(work, work.previewVideo || "preview-loop.mp4")}" poster="${asset(work, "thumbnail-324.webp")}" width="576" height="324" muted loop playsinline preload="none" aria-hidden="true"></video>`
     : `<img src="${asset(work, "thumbnail-324.webp")}" alt="" loading="lazy">`;
   return `<article class="plain-row study-row" id="project-${work.id}" data-study="${work.id}" aria-labelledby="study-title-${work.id}">
-    <div class="plain-entry"><div class="plain-meta">${label(work.venue || work.field)}</div>
+    <div class="plain-entry"><div class="plain-meta">${label(work.venue || work.field)}${work.accepted ? " (Accepted)" : ""}</div>
       <h3 id="study-title-${work.id}">${title}</h3>
       ${work.youtubeCover ? `<a class="youtube-source" href="https://www.youtube.com/watch?v=${work.youtubeCover}" target="_blank" rel="noopener">YouTube ↗</a>` : ""}
       ${work.paper ? `<p class="study-authors">${byline(work)}</p>${studyPaperLinks(work)}` : ""}</div>
