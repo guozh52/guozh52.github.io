@@ -4,6 +4,7 @@ const labelsZh = {
   "CV (PDF)": "个人简历（中文 PDF）",
   Publications: "研究论文", "Recent News": "近期动态", Education: "教育经历", Projects: "其他项目",
   "Project page": "项目主页", Paper: "论文", Video: "视频", "Demo video": "演示视频",
+  "Loading YouTube…": "正在加载 YouTube…", "YouTube unavailable": "暂时无法播放 YouTube 视频",
   "Under review": "under review",
   "ICRA submission · 2026 preprint": "已投稿至 ICRA · 2026 年预印本",
   Present: "至今", "PhD in Mechanical Engineering": "机械工程博士在读",

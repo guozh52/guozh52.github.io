@@ -95,7 +95,7 @@ function studyRow(work) {
   return `<article class="plain-row study-row" id="project-${work.id}" data-study="${work.id}" aria-labelledby="study-title-${work.id}">
     <div class="plain-entry"><div class="plain-meta">${label(work.venue || work.field)}${work.accepted ? " (Accepted)" : ""}</div>
       <h3 id="study-title-${work.id}">${title}</h3>
-      ${work.youtubeCover ? `<a class="youtube-source" href="https://www.youtube.com/watch?v=${work.youtubeCover}" target="_blank" rel="noopener">YouTube ↗</a>` : ""}
+      ${youtubeLink(work)}
       ${work.paper ? `<p class="study-authors">${byline(work)}</p>${studyPaperLinks(work)}` : ""}</div>
     <button class="study-thumb" type="button" data-peek aria-controls="work-preview" aria-expanded="false" aria-label="${label("Preview")} ${work.title}">${media}</button>
   </article>`;
@@ -121,7 +121,7 @@ function studyPanelContent(work) {
     `<video data-src="${asset(work, file)}" muted playsinline preload="none" aria-hidden="true" hidden></video>`
   ).join("");
   return `<div class="study-panel-head">
-    <div><p>${work.title}</p>${work.paper ? studyPaperLinks(work) : ""}</div>
+    <div><p>${work.title}</p>${work.paper ? studyPaperLinks(work) : youtubeLink(work)}</div>
     <button type="button" class="study-dismiss" aria-label="${label("Close preview")}" data-dismiss>${closeIcon}</button></div>
     <figure class="study-figure"><div class="study-close-frame">
       <img src="${asset(work, file)}" alt="">
@@ -142,7 +142,7 @@ function studyPanelContent(work) {
     </div>
     <div class="study-actions">
       ${work.demo ? `<a href="${work.demo}">${label("Demo video")}</a>` : ""}
-      <button type="button" data-project="${work.id}">${label(work.video ? "Full video" : "Project details")}</button></div>`;
+      <button type="button" data-project="${work.id}">${label(work.video || work.youtubeCover ? "Full video" : "Project details")}</button></div>`;
 }
 
 function watchStudyMotion(update) {
@@ -230,49 +230,83 @@ function loadStudyYouTube() {
   return studyYouTubeReady;
 }
 
-function playStudyYouTube(frame, work) {
-  let player;
-  let active = false;
-  function stop() {
-    active = false;
-    player?.destroy();
-    player = null;
+function youtubeLink(work) {
+  if (!work.youtubeCover) return "";
+  return `<a class="youtube-source" href="https://www.youtube.com/watch?v=${work.youtubeCover}" target="_blank" rel="noopener">YouTube ↗</a>`;
+}
+
+// Share the interactive player between the preview and the project dialog.
+function mountYouTube(frame, work, {autoplay, loop}) {
+  if (location.origin === "null") return;
+  const id = work.youtubeCover;
+  const params = new URLSearchParams({
+    enablejsapi: 1, origin: location.origin, playsinline: 1, controls: 1, rel: 0
+  });
+  if (loop) {
+    params.set("loop", "1");
+    params.set("playlist", id);
   }
-  const stopWatching = watchStudyMotion(async enabled => {
-    if (!enabled) return stop();
-    if (active) return;
-    active = true;
-    const api = await loadStudyYouTube();
-    if (!api || !active || player) return;
-    const id = work.youtubeCover;
-    const params = new URLSearchParams({
-      enablejsapi: 1, origin: location.origin, playsinline: 1, controls: 0, loop: 1, playlist: id, rel: 0
-    });
-    const iframe = document.createElement("iframe");
-    iframe.src = `https://www.youtube-nocookie.com/embed/${id}?${params}`;
-    iframe.title = work.title;
-    iframe.tabIndex = -1;
-    iframe.allow = "autoplay; encrypted-media";
-    iframe.referrerPolicy = "strict-origin-when-cross-origin";
-    iframe.setAttribute("aria-hidden", "true");
-    frame.append(iframe);
-    // Keep the local image visible until the player confirms actual playback.
+  const iframe = document.createElement("iframe");
+  iframe.title = work.title;
+  iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  iframe.allowFullscreen = true;
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  iframe.src = `https://www.youtube.com/embed/${id}?${params}`;
+  const status = document.createElement("span");
+  status.className = "youtube-status";
+  status.textContent = label("Loading YouTube…");
+  frame.classList.add("youtube-frame");
+  frame.append(iframe, status);
+
+  let player;
+  let disposed = false;
+  function unavailable() {
+    iframe.classList.remove("ready");
+    status.hidden = false;
+    status.textContent = label("YouTube unavailable");
+  }
+  // A slow connection can still recover after the loading message times out.
+  const timeout = setTimeout(unavailable, 15000);
+  loadStudyYouTube().then(api => {
+    if (disposed) return;
+    if (!api) return unavailable();
     player = new api.Player(iframe, {events: {
       onReady({target}) {
-        if (target !== player || !active) return;
-        target.mute();
-        target.playVideo();
+        if (disposed) return;
+        clearTimeout(timeout);
+        status.hidden = true;
+        // Keep native controls visible even if autoplay is blocked, paused or buffering.
+        iframe.classList.add("ready");
+        if (autoplay && !document.hidden) {
+          target.mute();
+          target.playVideo();
+        }
       },
-      onStateChange({data}) {
-        iframe.classList.toggle("playing", data === api.PlayerState.PLAYING);
-      },
-      onError() { iframe.classList.remove("playing"); },
-      onAutoplayBlocked() { iframe.classList.remove("playing"); }
+      onError: unavailable
     }});
+  }).catch(unavailable);
+  return () => {
+    disposed = true;
+    clearTimeout(timeout);
+    player?.destroy();
+    iframe.remove();
+    status.remove();
+    frame.classList.remove("youtube-frame");
+  };
+}
+
+function playStudyYouTube(frame, work) {
+  let unmount;
+  const stopWatching = watchStudyMotion(enabled => {
+    if (enabled) unmount ??= mountYouTube(frame, work, {autoplay: true, loop: true});
+    else {
+      unmount?.();
+      unmount = null;
+    }
   });
   return () => {
     stopWatching();
-    stop();
+    unmount?.();
   };
 }
 
@@ -340,7 +374,7 @@ function setupStudyPreview() {
     const frame = panel.querySelector(".study-close-frame");
     const clips = frame.querySelectorAll("video");
     if (clips.length) stopPreviewVideo = playStudyCloseup(clips);
-    else if (work.youtubeCover && location.origin !== "null") stopPreviewVideo = playStudyYouTube(frame, work);
+    else if (work.youtubeCover) stopPreviewVideo = playStudyYouTube(frame, work);
   }
   function show(row) {
     cancelPendingHover();
@@ -384,6 +418,8 @@ function setupStudyPreview() {
 
   function trackPointer(event, target) {
     if (event.pointerType === "touch" || dialog.open) return;
+    if (openedByClick && panel.querySelector(".youtube-frame")) return;
+    if (!target && event.target.closest?.(".youtube-frame")) return;
     if (!target || target === window) {
       dismiss();
       return;
@@ -479,7 +515,10 @@ function setupStudyPreview() {
     else cancelPendingHover();
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) leaveWindow(); });
-  window.addEventListener("blur", leaveWindow);
+  window.addEventListener("blur", () => {
+    // Focus moves into the embedded player when its controls are clicked.
+    if (!panel.contains(document.activeElement) || document.activeElement.tagName !== "IFRAME") leaveWindow();
+  });
   setupStudyPlayback();
   for (const work of projects) {
     const image = new Image();

@@ -110,7 +110,7 @@ const projects = [
     cover: "biped-cover.webp",
     image: "mujoco-simulation.webp",
     alt: "A small pink biped walking on a blue checkerboard in MuJoCo",
-    text: "I built a two-legged robot and used MuJoCo to explore walking gaits before transferring them to hardware. The image shows the biped in its simulation environment.",
+    text: "I built a two-legged robot and used MuJoCo to explore walking gaits before transferring them to hardware.",
   },
   {
     id: "tensegrity",
@@ -141,6 +141,7 @@ const projects = [
     title: "Solar-powered aircraft",
     field: "Flight hardware",
     cover: "aircraft-on-ground.webp",
+    video: "closeup-takeoff.mp4",
     previewVideo: "preview-loop.mp4?v=full1",
     alt: "A long blue solar-panel wing mounted on a lightweight aircraft",
     text: "Our team designed, built, and flew this solar-powered aircraft. Solar cells span its long, lightweight wing.",
@@ -513,7 +514,10 @@ function chooseFilm(project) {
   startFilm();
 }
 
+let unmountDetailVideo;
 function showDetail(contents, opener, kind) {
+  unmountDetailVideo?.();
+  unmountDetailVideo = null;
   const alreadyOpen = dialog.open;
   if (!alreadyOpen) detailOpener = opener;
   clearHoverPreview();
@@ -538,13 +542,17 @@ function openProject(project, opener) {
     ? `<video src="${asset(project, project.video)}" poster="${asset(project, project.cover)}" controls muted playsinline preload="metadata" aria-label="${project.alt}"></video>`
     : `<img src="${asset(project, project.image || project.cover)}" alt="${project.alt}">`;
   showDetail(`
-    <div class="detail-head"><span class="detail-label">${label(project.detailVenue || project.venue || project.field)}</span>${closeButton()}</div>
+    <div class="detail-head"><span class="detail-label">${label(project.detailVenue || project.venue || project.field)}</span>${youtubeLink(project)}${closeButton()}</div>
     <div class="detail-media">${media}</div>
     <div class="detail-text"><h2 id="detail-title">${project.paper ? publicationTitleLink(project) : project.title}</h2>
     ${project.authors ? `<p class="detail-authors">${byline(project)}</p>` : ""}
     <p>${project.text}</p>${project.paper ? paperLinks(project) : ""}
     ${project.creditHtml ? `<p class="media-credit">${project.creditHtml}</p>` : ""}</div>`, opener, "project");
-  if (project.video && !reducedMotion.matches) dialog.querySelector("video").play().catch(() => {});
+  if (project.youtubeCover) {
+    unmountDetailVideo = mountYouTube(dialog.querySelector(".detail-media"), project, {
+      autoplay: !reducedMotion.matches, loop: false
+    });
+  } else if (project.video && !reducedMotion.matches) dialog.querySelector("video").play().catch(() => {});
 }
 
 let hoverTimer;
@@ -606,6 +614,8 @@ document.addEventListener("click", event => {
   } else if (button?.hasAttribute("data-close") || event.target === dialog) dialog.close();
 });
 dialog.addEventListener("close", () => {
+  unmountDetailVideo?.();
+  unmountDetailVideo = null;
   dialog.querySelector("video")?.pause();
   dialog.replaceChildren();
   document.documentElement.classList.remove("modal-open");
